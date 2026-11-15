@@ -1,59 +1,57 @@
 # still here
 
-![still here icon](docs/assets/app-icon.png)
+<img src="docs/assets/app-icon.png" width="120" alt="still here icon">
 
-A calm macOS menu-bar app. It keeps your Mac awake during your work hours without ever clicking, notices when you've really stepped away, and sends new Microsoft Teams messages to your own Telegram bot.
+A macOS menu bar app that keeps your Mac awake during work hours and sends new Microsoft Teams messages to your Telegram bot.
 
-- **Work hours.** Pick your days and hours. Jiggling starts and stops by itself; the menu shows how long until the day ends.
-- **Gentle jiggle.** An invisible mouse event every interval (presets or your own value: `45s`, `2m`, `1h30m`), only while you're not using the Mac. Optionally the pointer slowly draws a 1 px nudge, a circle or a star and returns exactly where it was. "Stop early" holds jiggling until the next workday.
-- **Knows when you're away.** Only your real keyboard, clicks, scrolling and pointer movement count, never its own events.
-- **Teams → Telegram.** New messages from the Teams chat list go to your bot, all lowercase with tiny pixel glyphs (`▚ anna: hi`). Choose when: *i'm away*, *not in teams* or *always*; evenings and weekends stay quiet if you like. Own messages, muted chats and system events are skipped.
-- **Pixel friends in the menu bar.** Pick a mascot: cat, ghost, frog, bunny, owl, sprout or a breathing dot. They move slowly while jiggling, rest after work, and stay still under Reduce Motion.
-- **A small menu, a small settings window.** The menu shows your status, time left, recent messages and a start/stop jiggle switch. Settings has four places: *today*, *jiggle*, *messages*, *look*.
-- **Bot commands:** `/status`, `/pause`, `/resume`, `/jiggle_on`, `/jiggle_off`, `/interval 90s`, `/stop_in 1h30m` (`/stop_in 0` cancels).
+![jiggle settings](docs/assets/settings-jiggle.png)
 
-## How it reads Teams
+## What it does
 
-Nothing talks to Microsoft or your company. still here reads the Teams window through the macOS Accessibility API, like a screen reader. New Teams only exposes its window when started with
+- Jiggles on a schedule. You set work days and hours; it starts and stops by itself. It only acts while you are not using the Mac, and it never clicks or types.
+- Forwards Teams messages to Telegram. You choose when: only while you are away, whenever Teams is not the app in front, or always.
+- Shows a pixel mascot in the menu bar. The menu has your status, the time left in the work day, recent messages and a start/stop switch.
+- Takes bot commands: `/status`, `/pause`, `/resume`, `/jiggle_on`, `/jiggle_off`, `/interval 90s`, `/stop_in 1h30m`.
 
-```
-WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--force-renderer-accessibility
-```
+![messages settings](docs/assets/settings-messages.png)
 
-still here starts Teams this way if it isn't running, and offers **restart teams with access** when Teams was opened the usual way.
+![look settings](docs/assets/settings-look.png)
 
 ## Install
 
-Needs macOS 13+ and Swift 6 (Xcode or just the Command Line Tools).
+You need macOS 13 or later and Swift 6.
 
 ```bash
 ./scripts/bundle.sh --install
 ```
 
-This builds `still here.app`, signs it ad hoc, copies it to `~/Applications` and opens it. Then allow it in **System Settings → Privacy & Security → Accessibility**. With ad-hoc signing, macOS ties that permission to the exact build, so after rebuilding switch it off and on again.
+The script builds the app, puts it in `~/Applications` and opens it. Allow it in System Settings → Privacy & Security → Accessibility. The app is signed ad hoc, so macOS asks for that permission again after every rebuild.
 
-## Connect your Telegram bot
+## Connect Telegram
 
-Open **settings… → messages**:
+Open settings → messages.
 
-1. In Telegram, create a bot with @BotFather (`/newbot`) and paste its token.
-2. Send any message to your bot and press **i sent it, find my chat**.
-3. Press **save and say hi**.
+1. Create a bot with @BotFather and paste its token.
+2. Send your bot any message, then press "i sent it, find my chat".
+3. Press "save and say hi".
 
-The token and chat id live in `~/Library/Application Support/Still Here/.env`, readable only by your user; settings sit next to it in `settings.json`. Message text is never written to disk.
+The token is stored in `~/Library/Application Support/Still Here/.env`, readable only by your user. Message text is not written to disk.
 
-## Before you use it at work
+## How it reads Teams
 
-Forwarding work messages to a personal messenger and keeping your status "Available" while away may be against your employer's policies. Check first. **include message text** can be turned off so only the sender and chat are sent.
+The app reads the Teams window through the macOS Accessibility API and does not call any Microsoft service. Teams exposes its window only when started with this variable, so the app launches Teams that way:
+
+```
+WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--force-renderer-accessibility
+```
+
+## A note for work use
+
+Forwarding work messages to a personal messenger, or keeping your status active while you are away, may break your employer's rules. You can turn off "include message text" to send only the sender and chat name.
 
 ## Development
 
 ```bash
-./scripts/test.sh                        # swift test (137 tests, fixture-based, no Teams needed)
-SWIFT_CMD=build ./scripts/test.sh        # build
-stillhere-check scan                     # live: Teams scan state and row counts, never text
-stillhere-check jiggle --pattern circle  # live: one jiggle resets idle, pointer comes back
-stillhere-check preview <dir>            # sprite sheets and the app icon as PNG
+./scripts/test.sh                   # run the tests
+SWIFT_CMD=build ./scripts/test.sh   # build only
 ```
-
-`scripts/test.sh` mirrors the sources into `~/.cache` before building, because this project's folder name contains a space, and passes the Swift Testing macro plugin path explicitly.
