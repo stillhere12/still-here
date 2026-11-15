@@ -1,0 +1,617 @@
+{
+  "role": "AXApplication",
+  "title": "Microsoft Teams",
+  "value": null,
+  "description": null,
+  "children": [
+    {
+      "role": "AXWindow",
+      "title": "Chat | Тест",
+      "value": null,
+      "description": null,
+      "children": [
+        {
+          "role": "AXGroup",
+          "title": "Chat | Тест",
+          "value": null,
+          "description": null,
+          "children": [
+            {
+              "role": "AXGroup",
+              "title": null,
+              "value": null,
+              "description": null,
+              "children": [
+                {
+                  "role": "AXGroup",
+                  "title": null,
+                  "value": null,
+                  "description": null,
+                  "children": [
+                    {
+                      "role": "AXGroup",
+                      "title": null,
+                      "value": null,
+                      "description": null,
+                      "children": [
+                        {
+                          "role": "AXGroup",
+                          "title": null,
+                          "value": null,
+                          "description": null,
+                          "children": [
+                            {
+                              "role": "AXGroup",
+                              "title": null,
+                              "value": null,
+                              "description": null,
+                              "children": [
+                                {
+                                  "role": "AXGroup",
+                                  "title": null,
+                                  "value": null,
+                                  "description": null,
+                                  "children": [
+                                    {
+                                      "role": "AXGroup",
+                                      "title": null,
+                                      "value": null,
+                                      "description": null,
+                                      "children": [
+                                        {
+                                          "role": "AXGroup",
+                                          "title": null,
+                                          "value": null,
+                                          "description": null,
+                                          "children": [
+                                            {
+                                              "role": "AXWebArea",
+                                              "title": "Chat | Тест",
+                                              "value": null,
+                                              "description": null,
+                                              "children": [
+                                                {
+                                                  "role": "AXGroup",
+                                                  "title": null,
+                                                  "value": null,
+                                                  "description": null,
+                                                  "children": [
+                                                    {
+                                                      "role": "AXGroup",
+                                                      "title": null,
+                                                      "value": null,
+                                                      "description": null,
+                                                      "children": [
+                                                        {
+                                                          "role": "AXGroup",
+                                                          "title": null,
+                                                          "value": null,
+                                                          "description": null,
+                                                          "children": [
+                                                            {
+                                                              "role": "AXGroup",
+                                                              "title": null,
+                                                              "value": null,
+                                                              "description": null,
+                                                              "children": [
+                                                                {
+                                                                  "role": "AXGroup",
+                                                                  "title": null,
+                                                                  "value": null,
+                                                                  "description": null,
+                                                                  "children": [
+                                                                    {
+                                                                      "role": "AXGroup",
+                                                                      "title": null,
+                                                                      "value": null,
+                                                                      "description": null,
+                                                                      "children": [
+                                                                        {
+                                                                          "role": "AXGroup",
+                                                                          "title": null,
+                                                                          "value": null,
+                                                                          "description": null,
+                                                                          "children": [
+                                                                            {
+                                                                              "role": "AXOutline",
+                                                                              "title": null,
+                                                                              "value": null,
+                                                                              "description": "Chats",
+                                                                              "children": [
+                                                                                {
+                                                                                  "role": "AXRow",
+                                                                                  "title": "Chats",
+                                                                                  "value": null,
+                                                                                  "description": null,
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "role": "AXGroup",
+                                                                                      "title": null,
+                                                                                      "value": null,
+                                                                                      "description": null,
+                                                                                      "children": [
+                                                                                        {
+                                                                                          "role": "AXRow",
+                                                                                          "title": "Chat Анна Смирнова (Contoso) Away Last message Привет, ты на месте? 10:15",
+                                                                                          "value": null,
+                                                                                          "description": null,
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "Анна Смирнова (Contoso)",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "10:15",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXStaticText",
+                                                                                                  "title": null,
+                                                                                                  "value": "Привет, ты на месте?",
+                                                                                                  "description": null,
+                                                                                                  "children": []
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "role": "AXRow",
+                                                                                          "title": "Chat Борис Ким (Contoso) Last message You: Да, сейчас 10:16",
+                                                                                          "value": null,
+                                                                                          "description": null,
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "Борис Ким (Contoso)",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "10:16",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXStaticText",
+                                                                                                  "title": null,
+                                                                                                  "value": "You: Да, сейчас",
+                                                                                                  "description": null,
+                                                                                                  "children": []
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "role": "AXRow",
+                                                                                          "title": "Group chat Склад Север Last message Олег: Отчёт готов 10:20",
+                                                                                          "value": null,
+                                                                                          "description": null,
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "Склад Север",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "10:20",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXStaticText",
+                                                                                                  "title": null,
+                                                                                                  "value": "Олег: Отчёт готов",
+                                                                                                  "description": null,
+                                                                                                  "children": []
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "role": "AXRow",
+                                                                                          "title": "Meeting chat Планёрка Muted Last message Ирина: Всем привет 09:00",
+                                                                                          "value": null,
+                                                                                          "description": null,
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "Планёрка",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "09:00",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXStaticText",
+                                                                                                  "title": null,
+                                                                                                  "value": "Ирина: Всем привет",
+                                                                                                  "description": null,
+                                                                                                  "children": []
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "role": "AXRow",
+                                                                                          "title": "Meeting chat Еженедельная встреча Last message Recording is ready 08:00",
+                                                                                          "value": null,
+                                                                                          "description": null,
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "Еженедельная встреча",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "08:00",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXStaticText",
+                                                                                                  "title": null,
+                                                                                                  "value": "Recording is ready",
+                                                                                                  "description": null,
+                                                                                                  "children": []
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        },
+                                                                                        {
+                                                                                          "role": "AXRow",
+                                                                                          "title": "Chat Вера Ли (Contoso) Last message 11.11",
+                                                                                          "value": null,
+                                                                                          "description": null,
+                                                                                          "children": [
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": []
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "Вера Ли (Contoso)",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            },
+                                                                                            {
+                                                                                              "role": "AXGroup",
+                                                                                              "title": null,
+                                                                                              "value": null,
+                                                                                              "description": null,
+                                                                                              "children": [
+                                                                                                {
+                                                                                                  "role": "AXGroup",
+                                                                                                  "title": null,
+                                                                                                  "value": null,
+                                                                                                  "description": null,
+                                                                                                  "children": [
+                                                                                                    {
+                                                                                                      "role": "AXStaticText",
+                                                                                                      "title": null,
+                                                                                                      "value": "11.11",
+                                                                                                      "description": null,
+                                                                                                      "children": []
+                                                                                                    }
+                                                                                                  ]
+                                                                                                }
+                                                                                              ]
+                                                                                            }
+                                                                                          ]
+                                                                                        }
+                                                                                      ]
+                                                                                    }
+                                                                                  ]
+                                                                                }
+                                                                              ]
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
