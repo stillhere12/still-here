@@ -40,6 +40,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var status: StatusInfo?
     @Published private(set) var recent: [RecentItem] = []
     @Published private(set) var lastJiggle: Date?
+    /// Today's stretches away, drawn by the Overview's strip.
+    @Published private(set) var day = DayLog()
     @Published private(set) var trusted = AX.isTrusted()
     @Published private(set) var botUsername: String?
     @Published private(set) var chatName: String?
@@ -70,6 +72,8 @@ final class AppModel: ObservableObject {
     private var repairing = false
     /// When Still Here last asked macOS for Accessibility access.
     private var accessAsked: Date?
+    /// Scheduled coffee breaks already announced (the engine counts them).
+    private var breaksSeen: Int?
 
     init(selfCheck: Bool = false) {
         DataFiles.migrateFromTeamsie()
@@ -81,6 +85,10 @@ final class AppModel: ObservableObject {
         engine = Engine(settings: s, meName: secrets?.meName, messaging: Features.messaging)
         connected = secrets != nil
         guard !selfCheck else { return }
+        if let data = try? Data(contentsOf: DataFiles.day), let saved = try? JSONDecoder().decode(DayLog.self, from: data) {
+            engine.restoreDay(saved)
+            day = saved
+        }
 
         // macOS changes the permission while Still Here runs, and applies
         // it without a relaunch: notice that at once (see AccessWatcher).
@@ -90,6 +98,8 @@ final class AppModel: ObservableObject {
             if !Teams.isRunning { DispatchQueue.global().async { Teams.launchWithAccess() } }
         }
         LoginItem.setEnabled(s.launchAtLogin)
+        CoffeeNotice.setUp()
+        if s.coffeeBreak.scheduled { CoffeeNotice.requestPermission() }
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
@@ -105,10 +115,24 @@ final class AppModel: ObservableObject {
     func showSample(_ s: StatusInfo, needsAccess: Bool = false) {
         status = s
         lastJiggle = Date().addingTimeInterval(-40)
+        day = Self.sampleDay(away: s.jiggle)
         trusted = !needsAccess
     }
 
     var needsSetup: Bool { Features.messaging && !connected }
+
+    /// The Overview's sample day for `--self-check`: away 11:02–11:20,
+    /// 13:10–14:40 and since 15:31, a nudge every 2 min; with `away` false
+    /// the last stretch ended at 15:46 and the strip ends on the present.
+    static func sampleDay(away: Bool = true, calendar: Calendar = .current) -> DayLog {
+        let today = calendar.startOfDay(for: Date())
+        func t(_ h: Int, _ m: Int) -> Date { today.addingTimeInterval(Double(h * 3600 + m * 60)) }
+        return DayLog(day: today, firstSeen: t(8, 55), stretches: [
+            AwayStretch(start: t(11, 2), lastNudge: t(11, 20), end: t(11, 21), nudges: 9),
+            AwayStretch(start: t(13, 10), lastNudge: t(14, 40), end: t(14, 41), nudges: 45),
+            AwayStretch(start: t(15, 31), lastNudge: t(15, 45), end: away ? nil : t(15, 46), nudges: 7),
+        ])
+    }
 
     /// The Mac's Accessibility setting blocks jiggling.
     var needsAccess: Bool { !trusted }
@@ -124,10 +148,20 @@ final class AppModel: ObservableObject {
             let out = engine.tick(self.system)
             let st = engine.status(wall: Date(), calendar: .current)
             let rec = engine.recent, set = engine.runtime.settings, last = engine.lastJiggle, locked = engine.locked
+            let log = engine.day
+            let begun = engine.breaksBegun
             DispatchQueue.main.async {
                 self.status = st
+                if let seen = self.breaksSeen, begun > seen, let left = st.breakEndsIn {
+                    CoffeeNotice.post(companion: set.icon, until: Date().addingTimeInterval(left))
+                }
+                self.breaksSeen = begun
                 self.recent = rec
                 self.lastJiggle = last
+                if log != self.day {
+                    self.day = log
+                    if let data = try? JSONEncoder().encode(log) { try? data.write(to: DataFiles.day, options: .atomic) }
+                }
                 if set != self.settings {
                     self.syncingFromEngine = true
                     self.settings = set
@@ -155,6 +189,7 @@ final class AppModel: ObservableObject {
         queue.async { self.engine.runtime.settings = s }
         // Registering the login item is a system call; only when it changes.
         if s.launchAtLogin != old.launchAtLogin { LoginItem.setEnabled(s.launchAtLogin) }
+        if s.coffeeBreak.scheduled, !old.coffeeBreak.scheduled { CoffeeNotice.requestPermission() }
     }
 
     private func withRuntime(_ f: @escaping (Runtime) -> Void) {
@@ -185,6 +220,21 @@ final class AppModel: ObservableObject {
             DispatchQueue.main.async { self.tick() }
         }
     }
+    /// A coffee break from now, for the length set in Schedule.
+    func startCoffeeBreak() {
+        queue.async {
+            self.engine.startCoffeeBreak(wall: Date())
+            DispatchQueue.main.async { self.tick() }
+        }
+    }
+
+    func endCoffeeBreak() {
+        queue.async {
+            self.engine.endCoffeeBreak()
+            DispatchQueue.main.async { self.tick() }
+        }
+    }
+
     func setPaused(_ p: Bool) { withRuntime { $0.paused = p } }
     var paused: Bool { status?.paused ?? false }
 

@@ -89,12 +89,21 @@ final class MenuPanelWindow: NSPanel {
 }
 
 /// Hosts the panel's SwiftUI content and tells the window when the content
-/// wants another height (a timer row appearing, the access row going).
+/// wants another height (a timer row appearing, the access row going, a
+/// two-line aside). SwiftUI lays the new content out a moment after a
+/// change, so every layout pass asks for a fresh measure, not only an
+/// invalidated intrinsic size.
 final class PanelHostingView: NSHostingView<PanelRoot> {
     var onResize: (() -> Void)?
 
     override func invalidateIntrinsicContentSize() {
         super.invalidateIntrinsicContentSize()
+        let resize = onResize
+        DispatchQueue.main.async { resize?() }
+    }
+
+    override func layout() {
+        super.layout()
         let resize = onResize
         DispatchQueue.main.async { resize?() }
     }
@@ -141,6 +150,12 @@ final class MenuPanelPresenter: NSObject, NSWindowDelegate {
             window.animator().alphaValue = 1
         }
         watchClicks()
+        // The content was last laid out when the panel closed, in that
+        // moment's state (off, say, with no Stop after or Coffee break rows).
+        // It catches up once the window is on screen: measure again then,
+        // while the panel is still fading in, keeping its top edge in place.
+        DispatchQueue.main.async { [weak self] in self?.resize() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.resize() }
     }
 
     func close() {

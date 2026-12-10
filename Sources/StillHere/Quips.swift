@@ -148,6 +148,17 @@ enum Quips {
         "Planning the weekend, quietly…",
     ]
 
+    /// On a coffee break, while Still Here rests too (statements, like `paused`).
+    static let coffee: [String] = [
+        "Coffee first, synergy later.",
+        "The pointer is on break too.",
+        "Back after the beans.",
+        "Mug in hand, desk on hold.",
+        "Steeping, not sleeping.",
+        "Decaf, regrettably.",
+        "Biscuit secured.",
+    ]
+
     /// The quip for the current state, or nil before the first status.
     ///
     /// `weekday` is Calendar's: 1 = Sunday … 7 = Saturday. `seed` picks the
@@ -156,6 +167,7 @@ enum Quips {
     /// never makes it flicker, and consecutive seeds never repeat a line.
     static func line(for status: StatusInfo?, settings: Settings, weekday: Int, seed: Int) -> String? {
         guard let s = status else { return nil }
+        if s.breakEndsIn != nil { return pick(coffee, seed) }
         if !s.jiggle {
             // The same split as StatusCopy.title: "Paused until …" or "Your Mac can sleep".
             return pick(settings.jiggle && s.nextStartText != nil ? paused : off, seed)

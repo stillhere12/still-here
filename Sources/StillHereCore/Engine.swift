@@ -40,10 +40,22 @@ public final class Engine {
     public private(set) var working = true
     public private(set) var recent: [RecentItem] = []
     public private(set) var lastJiggle: Date?
+    /// Today's stretches away and the nudges in them, for the Overview.
+    public private(set) var day = DayLog()
+    /// The idle time at the last tick, to notice input coming back.
+    private var lastIdle: Double = 0
     /// Jiggling is held (stop timer fired) until this moment.
     public private(set) var heldUntil: Date?
     /// Started by hand outside work hours: jiggle until this moment.
     public private(set) var overrideUntil: Date?
+    /// A coffee break: Still Here pauses until this moment, so the pointer
+    /// stays put, then picks up again on its own.
+    public private(set) var breakUntil: Date?
+    /// How many scheduled breaks have begun, so the app can announce each.
+    public private(set) var breaksBegun = 0
+    /// The scheduled break that last began, so each begins once, and one
+    /// ended early stays ended.
+    private var lastBreakStart: Date?
 
     let core: Core
     /// Teams reading and Telegram texts; see `Features.messaging`.
@@ -63,8 +75,10 @@ public final class Engine {
     public var settings: Settings { runtime.settings }
     public var teamsStatus: TeamsStatus { core.teamsStatus }
 
-    /// Jiggling right now: master switch, work hours, stop-timer hold.
+    /// Jiggling right now: master switch, work hours and stop-timer hold,
+    /// and never during a coffee break.
     public func jiggleActive(at wall: Date, calendar: Calendar) -> Bool {
+        if onBreak(at: wall) { return false }
         let s = runtime.settings
         let inHours = !s.workHours.enabled || s.workHours.isWorking(at: wall, calendar: calendar)
         let held = heldUntil.map { wall < $0 } ?? false
@@ -77,13 +91,44 @@ public final class Engine {
         let wh = runtime.settings.workHours
         runtime.settings.jiggle = true
         heldUntil = nil
+        breakUntil = nil
         overrideUntil = wh.enabled && !wh.isWorking(at: wall, calendar: calendar) ? wh.nextStart(after: wall, calendar: calendar) : nil
     }
 
-    /// "stop jiggle" from the menu: rests until the next work start.
+    /// A coffee break is under way.
+    public func onBreak(at wall: Date) -> Bool { breakUntil.map { wall < $0 } ?? false }
+
+    /// "Coffee break" from the menu: a pause for the break's length from
+    /// now; the pointer stays put until it ends.
+    public func startCoffeeBreak(wall: Date) {
+        breakUntil = wall.addingTimeInterval(Double(runtime.settings.coffeeBreak.minutes * 60))
+        day.breakBegan(at: wall)
+    }
+
+    /// Back early.
+    public func endCoffeeBreak() { breakUntil = nil }
+
+    /// The start of the scheduled break `wall` falls in, if that break
+    /// should run: breaks on schedule, Still Here on and not stopped for
+    /// the day, and the break starting inside the work hours.
+    func dueBreak(at wall: Date, calendar: Calendar) -> Date? {
+        let s = runtime.settings, cb = s.coffeeBreak
+        guard cb.scheduled, s.jiggle, heldUntil == nil else { return nil }
+        let day = calendar.startOfDay(for: wall)
+        for t in CoffeeBreak.tidy(cb.times) {
+            guard let start = calendar.date(byAdding: .minute, value: t, to: day) else { continue }
+            let end = start.addingTimeInterval(Double(cb.minutes * 60))
+            if start <= wall, wall < end, s.workHours.isWorking(at: start, calendar: calendar) { return start }
+        }
+        return nil
+    }
+
+    /// "stop jiggle" from the menu: rests until the next work start, and
+    /// ends a coffee break.
     public func stopJiggle(wall: Date, calendar: Calendar) {
         let wh = runtime.settings.workHours
         overrideUntil = nil
+        breakUntil = nil
         runtime.jiggler.stopAt = nil
         if wh.enabled, let next = wh.nextStart(after: wall, calendar: calendar) {
             heldUntil = next
@@ -101,6 +146,9 @@ public final class Engine {
         detector.awayAfter = Double(s.awayMinutes * 60)
         presence = detector.update(sample, now: now, ignoreCursorUntil: ignoreCursorUntil)
         locked = sample.locked
+        day.roll(to: wall, calendar: cal)
+        if presence.idleFor + 1 < lastIdle { day.cameBack(at: wall.addingTimeInterval(-presence.idleFor)) }
+        lastIdle = presence.idleFor
 
         working = s.workHours.isWorking(at: wall, calendar: cal)
         if s.workHours.enabled, wasWorking == true, !working, s.notify {
@@ -109,17 +157,26 @@ public final class Engine {
         wasWorking = working
         if let h = heldUntil, wall >= h { heldUntil = nil }
         if let o = overrideUntil, wall >= o { overrideUntil = nil }
+        if let b = breakUntil, wall >= b { breakUntil = nil }
+        if breakUntil == nil, let start = dueBreak(at: wall, calendar: cal), start != lastBreakStart {
+            lastBreakStart = start
+            breakUntil = start.addingTimeInterval(Double(s.coffeeBreak.minutes * 60))
+            breaksBegun += 1
+            day.breakBegan(at: start)
+        }
 
         let cfg = JiggleConfig(enabled: jiggleActive(at: wall, calendar: cal), interval: Double(s.intervalSecs), moveCursor: s.moveCursor)
         switch runtime.jiggler.decide(cfg, wall: wall, now: now, realIdle: presence.idleFor, locked: locked) {
         case .post:
             sys.postMouseMoved()
             lastJiggle = wall
+            day.nudged(at: wall, idleFor: presence.idleFor, calendar: cal)
         case .postAndMove:
             let pts = cursorPath(s.pattern, from: sample.cursor, radius: Self.patternRadius)
             ignoreCursorUntil = now + Double(pts.count) * patternStepInterval + 1
             sys.trace(pts)
             lastJiggle = wall
+            day.nudged(at: wall, idleFor: presence.idleFor, calendar: cal)
         case .stopTimerFired:
             if s.workHours.enabled, let next = s.workHours.nextStart(after: wall, calendar: cal) {
                 heldUntil = next
@@ -153,6 +210,9 @@ public final class Engine {
         return out
     }
 
+    /// Picks up today's log, saved before a relaunch.
+    public func restoreDay(_ log: DayLog) { day = log }
+
     static func clock(_ d: Date, _ cal: Calendar) -> String {
         let c = cal.dateComponents([.hour, .minute], from: d)
         return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
@@ -170,6 +230,7 @@ public final class Engine {
         }
         return StatusInfo(away: presence.away, idleFor: presence.idleFor, teams: core.teamsStatus,
                           jiggle: jiggleActive(at: wall, calendar: calendar), stopIn: stopIn,
-                          workEndsIn: workEnds, nextStartText: nextText, notify: s.notify, paused: runtime.paused)
+                          workEndsIn: workEnds, nextStartText: nextText, notify: s.notify, paused: runtime.paused,
+                          breakEndsIn: breakUntil.flatMap { $0 > wall ? $0.timeIntervalSince(wall) : nil })
     }
 }

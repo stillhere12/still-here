@@ -17,6 +17,10 @@ colors:
   typed-carbon: "#ECEAEE"
   secondary: "#4D4859"
   secondary-carbon: "#B7A9B1"
+  strip-morning: "#F8F0C2"
+  strip-midday: "#F5E28C"
+  strip-afternoon: "#F2D778"
+  strip-carbon: "#26272E"
 typography:
   wordmark:
     fontFamily: "Archivo, SF Pro Compressed, system-ui, sans-serif"
@@ -154,6 +158,10 @@ components:
     backgroundColor: "{colors.ply-pink}"
     rounded: "{rounded.panel}"
     width: "300pt"
+  strip-frame:
+    backgroundColor: "{colors.ply-canary}"
+    textColor: "{colors.typed}"
+    height: "332pt"
 ---
 
 # Design System: Still Here
@@ -192,6 +200,7 @@ One spot ink on three coloured papers, with a typewriter near-black for everythi
 - **Carbon** (carbon): every ground in the dark appearance; the bubble lifts to Carbon Bubble (carbon-bubble).
 - **Typewriter Navy** (typed): everything the app fills in. 10.45:1 on pink, 14.48:1 on white, 12.42:1 on canary. On carbon it is typed-carbon (13.9:1).
 - **Carbon Copy** (secondary): detail lines, hints, placeholders, shortcuts and axis numbers. 6.02 / 8.34 / 7.16:1 on the plies; secondary-carbon is 7.38:1 on carbon.
+- **Strip papers** (strip-morning, ply-canary, strip-midday, strip-afternoon): the day's light on the Overview strip's frames, which are prints on the White Ply like the scene, not plies: #F8F0C2 at 09:00, canary at 11:00, #F5E28C at 13:00 and #F2D778 from 15:30, blended in between. Navy keeps 10.7:1 or more and Carbon Copy 6.2:1 or more on all of them. At night every frame is strip-carbon.
 
 ### Named Rules
 **The One Ink Rule.** A screen is printed in exactly one ink, the user's accent. Hover tints and rules are that same ink at reduced opacity; no second hue ever appears in the chrome.
@@ -211,12 +220,12 @@ One spot ink on three coloured papers, with a typewriter near-black for everythi
 
 ### Hierarchy
 - **Wordmark** (Archivo 62/900, 17 pt in the panel, 18 pt in the Settings title bar, tracking 2%): "STILL HERE" in ink, top left. The only display type in the app.
-- **Headline** (Courier Prime Bold, 30 pt): the typed status on Overview and the first launch's question; its detail follows in Courier Prime 16 pt in Carbon Copy.
+- **Headline** (Courier Prime Bold, 30 pt): the first launch's question and the welcome's headlines; its detail follows in Courier Prime 16 pt in Carbon Copy. Overview's status, under the strip, is Courier Prime Bold 22 pt over a 14 pt detail.
 - **Status** (Courier Prime Bold, 16 pt): the panel's typed status line, one line, scaling down to 85% before truncating; its detail is Courier Prime 13 pt in Carbon Copy. Settings uses 14 pt bold for typed sub-statuses and about lines, 22 pt bold for first-launch step numbers.
 - **Body / value** (Courier Prime, 13 pt): fact values and the bubble line (2 pt extra leading).
 - **Field** (Courier Prime, 15 pt): what the user types into a field or time chip.
 - **Small** (Courier Prime, 11 pt, tabular digits): workday rule ends, week-grid axis and "off" marks.
-- **Label** (Archivo 75/700, 11 pt, caps, tracking 10% of size): every printed field label, with an optional SF Symbol in front at the same size, semibold, 5 pt gap. First-launch step titles use 12 pt.
+- **Label** (Archivo 75/700, 11 pt, caps, tracking 10% of size): every printed field label, with an optional SF Symbol in front at the same size, semibold, centred in a 16 pt column so stacked labels start on one edge, 5 pt gap. First-launch step titles use 12 pt.
 - **Pill** (Archivo 75/700, 12 pt, caps, tracking 0.72 pt) and **Button / tab** (Archivo 75/700, 12.5 pt, caps, tracking 1 pt).
 - **Interface** (SF Pro, 12.5 pt; 13 pt in menu rows; 12 pt in the panel's access notice): explanatory hints, the Settings and Quit rows, and printed errors.
 
@@ -230,6 +239,8 @@ One spot ink on three coloured papers, with a typewriter near-black for everythi
 **The panel** is a 300 pt sheet. Its content edge is 14 pt (a 6 pt menu inset plus an 8 pt text inset), shared by the wordmark row, the rules and the menu rows. Reading order is fixed: a 40 pt header (wordmark left, switch right), a thin rule, the typed status and detail (3 pt apart), the Last nudge fact row, today's workday rule, the companion with its bubble, the Stop after pills while active (four presets in equal widths, 6 pt apart, under a 14 pt label line), a thin rule, then the Settings and Quit menu rows. The sheet has 6 pt of vertical padding; sections sit 8 to 12 pt apart.
 
 **Settings** opens at 720 × 520 minimum. The wordmark and pill tabs live in the title bar beside the traffic lights (22 pt from wordmark to tabs, 4 pt between tabs), above a thin rule inset 20 pt. Pages are padded 36 pt left and right, 26 pt top, 28 pt bottom, capped at 880 pt wide, with 24 pt between sections. Rows are label-and-control lines: a 112 pt label column (120 pt for Nudge every), 16 pt to the hint or control, 12 pt of vertical padding, a thin rule under each. Schedule pairs its controls with a 280 pt week grid; Appearance pairs a full-width companion grid with a 296 pt ink-and-about column, stacking below that width.
+
+**Overview** is the day's strip over its status: up to four frames 12 pt apart sharing the width (three when the page is under 780 pt wide), 332 pt tall, then, 20 pt down, the typed status on the left and the one Start or Stop button on the right. Last nudge, the workday rule and Stop after live in the panel only.
 
 **The Row-Holds-Its-Place Rule.** State changes in place: rows keep their position and only values change. Sections that come and go (Stop after, the access notice) fade in and out rather than pushing others around with motion.
 
@@ -293,7 +304,7 @@ Solid ink capsules, confident and printed.
 - Settings… and Quit Still Here at the panel's foot: SF Pro 13 pt in Typewriter Navy, shortcuts right-aligned in Carbon Copy, 24 pt tall, 8 pt padding, a 6 pt rounded 12% ink highlight under the pointer.
 
 ### Ink Frame (notices and scenes)
-- A square 1.5 pt ink outline with no fill. Holds the access notice (a caps label with symbol, an SF Pro line, a filled pill; 10 pt padding), the brief Access granted line (shown for 2.4 s), the Overview scene and the Appearance companion grid.
+- A square 1.5 pt ink outline with no fill. Holds the access notice (a caps label with symbol, an SF Pro line, a filled pill; 10 pt padding), the brief Access granted line (shown for 2.4 s), the Overview strip's frames, the scene beside the access steps and the Appearance companion grid.
 
 ### Companion Grid and Ink Swatches (Appearance)
 - **Companion grid:** every companion in one framed row of equal cells, 48 pt sprites over 11 pt caps names, separated by single thin rules, with no card chrome. The chosen cell fills with ink and its name turns to the ply colour; hover tints 10%; press scales to 98%. Only the chosen or hovered companion animates.
@@ -303,8 +314,27 @@ Solid ink capsules, confident and printed.
 The companion speaks the aside in a bubble beside it; this replaces any Message or From rows.
 - **Bubble:** White Ply fill (Carbon Bubble at night), 1.5 pt ink outline, 10 pt corners, a 7 pt tail on the left edge pointing at the speaker near the bottom. Courier Prime 13 pt in Typewriter Navy, padded 17 pt left (clearing the tail), 10 pt right, 7 pt top and bottom.
 - **Companion:** pixel art in its own colours at 48 pt, 16 pixels across, so one pixel is 3 pt. The bubble sits 12 pt to its right, its bottom 16 pt above the companion's baseline. The same scale and baseline hold in the panel, on Overview and in Appearance.
-- **Scene (Overview, Appearance previews):** a two-colour print. By day a canary sky with a square ink sun that crosses as the workday goes by; at night an ink sky with a pink moon and twinkling pink stars. The companion stands on a 1.5 pt ground line; every element snaps to the 3 pt pixel cell. On carbon the sky turns to near-black and the sun to canary.
+- **Scene (Appearance previews, Overview's access steps):** a two-colour print. By day a canary sky with a square ink sun that crosses as the workday goes by; at night an ink sky with a pink moon and twinkling pink stars. The companion stands on a 1.5 pt ground line; every element snaps to the 3 pt pixel cell. On carbon the sky turns to near-black and the sun to canary.
 - **Motion:** the bubble pops in once when the line changes (each time the panel opens), scaling from 86% at its bottom-left with a fade on the snappy spring, and simply appears with Reduce Motion. The companion blinks every few seconds; stars twinkle and sea crests drift. Every loop stops with Reduce Motion or when ambient motion is off.
+- **The companions:** cat, ghost, snail, bunny, penguin, duck, hamster, sprout, palm, mug and robot. The penguin, snail and robot replaced the frog, owl and dot in 0.6; a saved retired one loads as its successor.
+
+### Day Strip (Overview)
+- **Frames:** clocking in (the schedule's start, else the first moment Still Here saw the day; "Day off." on a day off), the latest stretches away, oldest first, and the present. While you are away the open stretch is the present; back at the Mac a last frame shows the time now and the whole wall so far, every stroke at 38%. A short day has fewer, wider frames, never an empty one. Each frame is a print in a square 1.5 pt ink frame: a 1.5 pt ground line 46 pt above the bottom, the companion at 48 pt standing on it, its bubble 18 pt above the line, and a typed 12 pt caption on the floor ("+45 nudges", "+7 so far, 61 today").
+- **Time box:** Courier Prime Bold 13 in a square 1.5 pt ink box at the top-left ("13:10"). The frame under way reads "15:31–now" and fills with ink, its text in the paper's colour; the present at the Mac shows the time now, inked the same way.
+- **Tally:** the companion's count of the nudges on the wall, the same strokes in every frame: groups of four 20 pt strokes 4.5 pt apart and a strike, 2 pt with round caps, each a little crooked (up to 3°); groups 26 pt apart, rows 28 pt apart, starting 13 pt in and 64 pt down; four rows at most, then "+N earlier" in 11 pt Carbon Copy. Strokes from earlier frames print at 38% ink, the frame's own batch in full.
+- **Lines:** "Clocked in."; "Out? I’ll keep count." the first time away; "Long lunch." for 40 minutes or more begun between 11:30 and 14:00; "Coffee, I hope." when a coffee break began during it; "Here we go again." while it lasts; otherwise "Back soon, surely.", "Another one." or "Still counting.". The present at the Mac says "Welcome back.", "All quiet so far." before any stretch, "Off the clock." while Still Here rests, or "Coffee break." during one, over "61 nudges today".
+- **Seasonal print:** pixel shapes on the 3 pt cell in the ink at 34%, kept clear of the time box, the tally, the bubble and the companion: snowflakes (December to February); a blossoming branch from the top-right corner (wood at 60%, blossoms at 40%), drifting petals and three tulips on the ground (March to May); butterflies and far-off birds (June to August); falling leaves, with a few fallen on the ground at 45% (September to November). The seasons turn round south of the equator, by the Mac's region.
+- **Data:** the engine logs each stretch away, from the last real input to its return, with its nudges, and the moments coffee breaks begin. It keeps one day, starts afresh the next, and is saved as day.json in Application Support so a relaunch keeps the strip.
+
+### Coffee Break
+- **Schedule rows:** a Paper Row with the cup symbol and a switch; under it "At" with up to three time chips (each with a small ink cross to remove it, and an Add pill while there is room) and "For" with four 72 pt pills (10, 15, 20, 30 min). In the welcome the rows stay visible at 40% while the switch is off, as a preview.
+- **In the panel:** while Still Here runs, a menu row above Settings…, "Coffee break (15 min)", ⌘B; during the break it reads "End coffee break". A break is a pause: the pointer stays put, the switch shows off, the status reads "On a coffee break" over "Resumes at 11:15", and the companion's asides come from a coffee pool of resting statements. Switching on ends the break early.
+- **Notice:** when a scheduled break begins, a plain banner in the companion's name: "Cat is taking five too. Still Here pauses until 11:15."
+
+### Welcome (first launch)
+- **Window:** 880 × 560 on the White Ply, the Settings title bar with the wordmark and six step marks (done filled, current a 28 pt capsule, ahead outlined); a thin rule under it and over the bottom bar; the pink and canary plies show as two 4 pt edges along the foot, like the rest of a form set.
+- **Sheets:** hello, access, hours, coffee, companion, done. Each types its headline (Courier Prime Bold 30), sets a 15 pt typed detail and printed fact rows in the left column, and has its own 300 × 380 scene on the right: the companion walking in at sunrise, the pointer tracing its square, the sun sweeping the workday, a steaming cup, the picked companion hopping, a sliver of menu bar with its icon ringed. The last sheet reads like a receipt of what was set.
+- **Leaving:** Open Still Here (or Skip setup) folds a picture of the window into the menu bar item, where the app lives, and Settings opens with its tabs.
 
 ### Motion Vocabulary
 - **Snappy** (spring 0.32 s response, 0.82 damping): switches, selections, the bubble.
@@ -312,6 +342,8 @@ The companion speaks the aside in a bubble beside it; this replaces any Message 
 - **Quick** (ease-out 0.12 s): hover tints, colour only, so it survives Reduce Motion.
 - **Page** (ease-in-out 0.18 s): Settings page cross-fade.
 - **Typed status:** each time the panel opens, its two status lines type themselves in, one character every 24 ms in Courier Prime: the title first, then the detail, starting where the title ends. The rest of each line is laid out but clear, so no row moves while it types; the schedule runs out when a line is done. Under Reduce Motion the lines are simply there, and VoiceOver reads them whole.
+- **Welcome:** the wordmark presses in letter by letter (from 170% with a blur, 45 ms apart); the plies' edges slide in; sheets move like paper being fed (70 pt with a fade, calm spring, the way you're going); each sheet's rows rise 12 pt into place 70 ms apart; scenes run their own short loops. Under Reduce Motion it all simply appears, and the window just fades away at the end.
+- **Strip:** only the frame under way moves: its companion, its seasonal print (stepped: snow sinks and melts, petals drift, butterflies flutter, leaves sway down) and its newest stroke, which draws itself in eight steps every 2.4 s. Past frames hold still, and everything stands still under Reduce Motion or with ambient motion off.
 - Numbers in the status detail roll when they change (macOS 14 and later). Everything animated checks Reduce Motion and stands still under it.
 
 ## Do's and Don'ts
@@ -325,6 +357,7 @@ The companion speaks the aside in a bubble beside it; this replaces any Message 
 - **Do** keep the panel at 300 pt with a 14 pt content edge, pills at 26 pt and buttons at 32 pt.
 - **Do** keep all copy, labels and names in English.
 - **Do** stop every looping animation under Reduce Motion, and let the bubble and the typed status simply appear.
+- **Do** keep Overview to the day itself, the strip and one action; Last nudge, the workday rule and Stop after belong to the panel.
 
 ### Don't:
 - **Don't** put a form title, slip heading or stamp in the panel, and don't add You, Every, Message or From fields.

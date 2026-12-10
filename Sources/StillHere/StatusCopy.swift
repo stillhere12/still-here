@@ -7,9 +7,12 @@ struct StatusCopy {
     var settings: Settings
 
     var active: Bool { status?.jiggle ?? false }
+    /// A coffee break is under way.
+    var onBreak: Bool { status?.breakEndsIn != nil }
 
     var title: String {
         guard let s = status else { return "Starting…" }
+        if s.breakEndsIn != nil { return "On a coffee break" }
         if s.jiggle { return "Keeping your Mac awake" }
         if settings.jiggle, let next = s.nextStartText { return "Paused until \(Self.dayTime(next))" }
         return "Your Mac can sleep"
@@ -18,6 +21,7 @@ struct StatusCopy {
     /// Two or three words for small places, like the sidebar.
     var short: String {
         guard let s = status else { return "Starting…" }
+        if s.breakEndsIn != nil { return "On a break" }
         if s.jiggle { return "On duty" }
         if settings.jiggle, s.nextStartText != nil { return "Out of office" }
         return "Off duty"
@@ -34,6 +38,7 @@ struct StatusCopy {
 
     var detail: String {
         guard let s = status else { return "" }
+        if let left = s.breakEndsIn { return "Resumes at \(Self.clock(at: left))" }
         if s.jiggle, let stop = s.stopIn, stop < (s.workEndsIn ?? .infinity) { return "Stops in \(formatLeft(Int(stop)))" }
         if s.jiggle, let end = s.workEndsIn { return "Work ends in \(formatLeft(Int(end)))" }
         if s.jiggle { return "Until you turn it off" }
@@ -66,6 +71,12 @@ struct StatusCopy {
     static func dayTime(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
 
     static func clock(_ minutes: Int) -> String { String(format: "%02d:%02d", minutes / 60 % 24, minutes % 60) }
+
+    /// The time on the clock `seconds` from `now`, like "11:15".
+    static func clock(at seconds: Double, from now: Date = Date()) -> String {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: now.addingTimeInterval(seconds))
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
 
     /// "1 hour, 30 minutes": a duration spelled out for VoiceOver, where
     /// the screen shows "1 h 30 min".

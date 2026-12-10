@@ -26,6 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let settingsOnscreen = Onscreen()
     /// Fits the Settings window's height to the page it shows.
     private var fitting: AnyCancellable?
+    /// The first-launch welcome, while it is open.
+    private var welcomeWindow: NSWindow?
+    private var welcomeFlow: WelcomeFlow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Typeface.registerBundledFonts()
@@ -37,6 +40,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let model = AppModel()
         self.model = model
         statusItem = StatusItemController(model: model) { [weak self] section in self?.showSettings(section) }
+        if !model.settings.welcomed || CommandLine.arguments.contains("--welcome") {
+            // The welcome asks for Accessibility on its own sheet.
+            showWelcome()
+            return
+        }
         if model.needsSetup { showSettings(.messages) } else if model.needsAccess { showSettings(.overview) }
         // macOS's own prompt comes after Settings, so it lands on top.
         if model.needsAccess { model.requestAccessAtLaunch() }
@@ -88,8 +96,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if let frame = settingsFrame { w.setFrame(frame, display: false) } else { w.center() }
             w.delegate = self
             settingsWindow = w
+            // A page reports its height over a pass or two as it lays out;
+            // fit once it has settled.
             fitting = nav.$pageHeight.combineLatest(nav.$titleBarHeight)
-                .receive(on: RunLoop.main)
+                .debounce(for: .milliseconds(40), scheduler: RunLoop.main)
                 .sink { [weak self] page, bar in self?.fitSettings(page: page, titleBar: bar) }
         }
         settingsOnscreen.visible = true
@@ -99,6 +109,104 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // window that opens with a field already ringed looks broken.
         settingsWindow?.makeFirstResponder(nil)
         if let w = settingsWindow { Self.measureTitleBar(w, into: nav) }
+    }
+
+    /// The first-launch welcome: its own window, the wordmark and the step
+    /// marks in the title bar. It rises into place as it opens.
+    func showWelcome() {
+        guard let model else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        if let w = welcomeWindow {
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        let flow = WelcomeFlow()
+        flow.finish = { [weak self] in self?.finishWelcome() }
+        let w = Self.makeSettingsWindow(WelcomeView(model: model, flow: flow),
+                                        tabs: WelcomeHeader(model: model, flow: flow), contentSize: WelcomeView.contentSize)
+        w.styleMask.remove(.resizable)
+        w.styleMask.remove(.miniaturizable)
+        w.minSize = WelcomeView.contentSize
+        w.title = "Welcome to Still Here"
+        w.center()
+        w.delegate = self
+        welcomeWindow = w
+        welcomeFlow = flow
+        settingsWindow?.orderOut(nil)
+        let home = w.frame
+        guard !Motion.reduced else {
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        w.alphaValue = 0
+        w.setFrame(home.offsetBy(dx: 0, dy: -18), display: false)
+        w.makeKeyAndOrderFront(nil)
+        w.makeFirstResponder(nil)
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.42
+            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.3, 1)
+            w.animator().alphaValue = 1
+            w.animator().setFrame(home, display: true)
+        }
+    }
+
+    /// The welcome folds itself into the menu bar, where Still Here lives
+    /// from now on, and Settings opens with its tabs.
+    private func finishWelcome() {
+        guard let model, let w = welcomeWindow else { return }
+        model.settings.welcomed = true
+        let wrapUp = { [weak self] in
+            w.orderOut(nil)
+            w.alphaValue = 1
+            self?.welcomeWindow = nil
+            self?.welcomeFlow = nil
+            self?.showSettings(.overview)
+            if model.needsAccess { model.checkTrustSoon() }
+        }
+        guard !Motion.reduced, let target = statusItem?.buttonFrameOnScreen(), let ghost = Self.ghost(of: w) else {
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = 0.2
+                w.animator().alphaValue = 0
+            }, completionHandler: wrapUp)
+            return
+        }
+        ghost.orderFront(nil)
+        w.orderOut(nil)
+        let end = NSRect(x: target.midX - 44, y: target.minY - 30, width: 88, height: 60)
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.55
+            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.55, 0, 0.2, 1)
+            ghost.animator().setFrame(end, display: true)
+            ghost.animator().alphaValue = 0
+        }, completionHandler: {
+            ghost.orderOut(nil)
+            wrapUp()
+        })
+    }
+
+    /// A picture of `window` in a borderless window of its own, which can
+    /// shrink smoothly where the real one would lay its views out again.
+    static func ghost(of window: NSWindow) -> NSWindow? {
+        guard let frameView = window.contentView?.superview,
+              let rep = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds) else { return nil }
+        frameView.cacheDisplay(in: frameView.bounds, to: rep)
+        let image = NSImage(size: frameView.bounds.size)
+        image.addRepresentation(rep)
+        let ghost = NSWindow(contentRect: window.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        ghost.isReleasedWhenClosed = false
+        ghost.isOpaque = false
+        ghost.backgroundColor = .clear
+        ghost.hasShadow = true
+        ghost.level = .statusBar
+        let view = NSImageView(frame: NSRect(origin: .zero, size: window.frame.size))
+        view.image = image
+        view.imageScaling = .scaleAxesIndependently
+        view.autoresizingMask = [.width, .height]
+        view.wantsLayer = true
+        view.layer?.cornerRadius = 10
+        view.layer?.masksToBounds = true
+        ghost.contentView = view
+        return ghost
     }
 
     /// The window's height for a page `page` points tall under a title bar
@@ -118,13 +226,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard abs(frame.height - wanted) > 1 else { return }
         frame.origin.y += frame.height - wanted
         frame.size.height = wanted
-        w.setFrame(frame, display: true, animate: w.isVisible && !Motion.reduced)
+        guard w.isVisible, !Motion.reduced else {
+            w.setFrame(frame, display: true)
+            return
+        }
+        // Through the animator: `setFrame(_:display:animate: true)` runs its
+        // own loop and holds the main thread, so the page's cross-fade would
+        // stall for its length and then jump.
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.18
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            w.animator().setFrame(frame, display: true)
+        }
     }
 
     /// Coming back to Settings, often from System Settings, reads the
     /// Accessibility permission again at once.
     func windowDidBecomeKey(_ notification: Notification) {
-        guard let w = notification.object as? NSWindow, w === settingsWindow else { return }
+        guard let w = notification.object as? NSWindow, w === settingsWindow || w === welcomeWindow else { return }
         model?.checkTrustSoon()
     }
 
@@ -132,6 +251,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// keeps redrawing (every model tick, the mascot tiles, the relative
     /// times) while it's closed. It comes back where it was.
     func windowWillClose(_ notification: Notification) {
+        if let w = notification.object as? NSWindow, w === welcomeWindow {
+            // Closed with the red button: that counts as skipping it.
+            model?.settings.welcomed = true
+            welcomeWindow = nil
+            welcomeFlow = nil
+            DispatchQueue.main.async { withExtendedLifetime(w) {} }
+            return
+        }
         guard let w = notification.object as? NSWindow, w === settingsWindow else { return }
         settingsFrame = w.frame
         settingsOnscreen.visible = false
@@ -204,6 +331,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 Snapshots.build(SettingsView(model: model, nav: nav), size: Snapshots.settingsSize)
             }
             Snapshots.build(MenuPanel(model: model) { _ in }, size: NSSize(width: 300, height: 360))
+            Snapshots.build(WelcomeView(model: model, flow: WelcomeFlow()), size: WelcomeView.size)
             print("settings view: ok")
             exit(0)
         }
@@ -215,8 +343,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         timed.stopIn = 58 * 60
         let off = StatusInfo(away: false, idleFor: 0, teams: .notRunning, jiggle: false, stopIn: nil,
                              workEndsIn: nil, nextStartText: "mon 09:00", notify: false, paused: false)
+        // A coffee break: paused, the pointer still, back at a set time.
+        let coffee = StatusInfo(away: true, idleFor: 4 * 60, teams: .notRunning, jiggle: false, stopIn: nil,
+                                workEndsIn: 2 * 3600 + 15 * 60, nextStartText: nil, notify: false, paused: false,
+                                breakEndsIn: 12 * 60)
         let states: [(name: String, info: StatusInfo, needsAccess: Bool)] = [
-            ("timer", timed, false), ("off", off, false), ("access", sample, true),
+            ("timer", timed, false), ("off", off, false), ("coffee", coffee, false), ("access", sample, true),
         ]
         for (appearance, suffix) in [(NSAppearance.Name.aqua, "light"), (.darkAqua, "dark")] {
             model.showSample(sample)
@@ -246,6 +378,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                name: "state-granted-settings-\(suffix)", appearance: appearance)
             Snapshots.panel(MenuPanel(model: model) { _ in }, name: "state-granted-panel-\(suffix)", appearance: appearance)
             AccessBeat.shared.hold(false)
+            // The first-launch welcome, every sheet at rest (in light), and two in dark.
+            let flow = WelcomeFlow()
+            for step in WelcomeFlow.Step.allCases where suffix == "light" || step == .hello || step == .companion {
+                flow.rest(at: step)
+                model.showSample(sample, needsAccess: step == .access)
+                Snapshots.welcome(WelcomeView(model: model, flow: flow), header: WelcomeHeader(model: model, flow: flow),
+                                  name: "welcome-\(step)-\(suffix)", appearance: appearance)
+            }
+            model.showSample(sample)
         }
         print("settings view: ok (\(Int(Date().timeIntervalSince(started).rounded())) s)")
         exit(0)
@@ -315,18 +456,41 @@ enum Snapshots {
         // tabs where the window would show them.
         let titled = view.overlay(alignment: .topLeading) {
             HStack(spacing: 30) {
-                HStack(spacing: 8) {
-                    ForEach([Color(red: 1, green: 0.37, blue: 0.34), Color(red: 1, green: 0.74, blue: 0.18),
-                             Color(red: 0.16, green: 0.78, blue: 0.25)], id: \.self) { c in
-                        Circle().fill(c).frame(width: 12, height: 12)
-                    }
-                }
+                trafficLights
                 tabs
             }
             .padding(.leading, 20)
             .frame(height: Metrics.titleBar)
         }
         save(w, name: name) { drawOffscreen(titled, size: size, appearance: appearance) }
+    }
+
+    /// The first-launch welcome in its own window, the wordmark and step
+    /// marks in the title bar.
+    static func welcome(_ view: some View, header: some View, name: String, appearance: NSAppearance.Name) {
+        let size = WelcomeView.size
+        let w = AppDelegate.makeSettingsWindow(view.environment(\.controlActiveState, .key), tabs: header,
+                                               contentSize: WelcomeView.contentSize)
+        show(w, appearance: appearance)
+        w.makeFirstResponder(nil)
+        let titled = view.overlay(alignment: .topLeading) {
+            HStack(spacing: 30) {
+                trafficLights
+                header
+            }
+            .padding(.leading, 20)
+            .frame(height: Metrics.titleBar)
+        }
+        save(w, name: name) { drawOffscreen(titled, size: size, appearance: appearance) }
+    }
+
+    private static var trafficLights: some View {
+        HStack(spacing: 8) {
+            ForEach([Color(red: 1, green: 0.37, blue: 0.34), Color(red: 1, green: 0.74, blue: 0.18),
+                     Color(red: 0.16, green: 0.78, blue: 0.25)], id: \.self) { c in
+                Circle().fill(c).frame(width: 12, height: 12)
+            }
+        }
     }
 
     /// The window size the page asks for, as the app's own window fits it.

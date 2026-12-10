@@ -28,6 +28,8 @@ final class LiveSystem: SystemPort {
 enum DataFiles {
     static var dir: URL { appSupportDir() }
     static var settings: URL { dir.appendingPathComponent("settings.json") }
+    /// Today's stretches away, so the Overview's strip survives a relaunch.
+    static var day: URL { dir.appendingPathComponent("day.json") }
     static var env: URL { dir.appendingPathComponent(".env") }
 
     static func migrateFromTeamsie() {

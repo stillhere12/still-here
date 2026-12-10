@@ -37,7 +37,7 @@ struct MenuPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             slip
-            if copy.active && !model.needsAccess {
+            if copy.active && !copy.onBreak && !model.needsAccess {
                 stopAfter.transition(.opacity)
             }
             PaperRule()
@@ -54,6 +54,7 @@ struct MenuPanel: View {
         .tint(ink)
         .background { shortcuts }
         .motion(Motion.calm, value: copy.active)
+        .motion(Motion.calm, value: copy.onBreak)
         .motion(Motion.calm, value: model.needsAccess)
         .motion(Motion.calm, value: beat.showing)
         .onChange(of: model.needsAccess) { needs in
@@ -214,6 +215,17 @@ struct MenuPanel: View {
 
     private var footer: some View {
         VStack(spacing: 0) {
+            // A break pauses Still Here, so it's offered only while it runs.
+            if copy.active || copy.onBreak {
+                PaperMenuRow(title: copy.onBreak ? "End coffee break" : "Coffee break (\(model.settings.coffeeBreak.minutes) min)",
+                             shortcut: "⌘B", hovered: hover.id == "coffee") {
+                    hover.id = nil
+                    Motion.run { if copy.onBreak { model.endCoffeeBreak() } else { model.startCoffeeBreak() } }
+                    A11y.announce(copy.onBreak ? "Break over" : "Coffee break. The pointer stays put.")
+                }
+                .onHover(perform: hover.track("coffee"))
+                .keyboardShortcut("b", modifiers: .command)
+            }
             PaperMenuRow(title: "Settings…", shortcut: "⌘,", hovered: hover.id == "settings") {
                 hover.id = nil
                 openSettings(.overview)

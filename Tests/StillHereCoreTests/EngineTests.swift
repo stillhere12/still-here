@@ -159,10 +159,10 @@ func engine(_ edit: (inout Settings) -> Void = { _ in }) -> Engine {
 }
 
 @Test func endOfDayAnimationUsesTheChosenMascot() {
-    let e = engine { $0.icon = .frog }, sys = FakeSystem()
+    let e = engine { $0.icon = .snail }, sys = FakeSystem()
     sys.wall = at(16, 17, 59); _ = e.tick(sys); sys.advance(60)
     let gif = e.tick(sys).compactMap { o -> Data? in if case .animation(let g, _) = o { return g }; return nil }.first
-    #expect(gif == GIF.make(IconStyle.frog.sprite(active: false)))
+    #expect(gif == GIF.make(IconStyle.snail.sprite(active: false)))
 }
 
 final class CountingSystem: SystemPort {
@@ -191,4 +191,69 @@ final class CountingSystem: SystemPort {
 
 @Test func messagingIsOffInThisBuild() {
     #expect(Features.messaging == false)
+}
+
+// MARK: Coffee breaks
+
+@Test func coffeeBreakPausesTheNudgesThenPicksUpAgain() {
+    let e = engine(), sys = FakeSystem()
+    _ = e.tick(sys)
+    #expect(sys.posts == 1)
+    e.startCoffeeBreak(wall: sys.wall)
+    sys.advance(120); _ = e.tick(sys)
+    #expect(sys.posts == 1)
+    let st = e.status(wall: sys.wall, calendar: sys.calendar)
+    #expect(!st.jiggle && abs((st.breakEndsIn ?? 0) - 13 * 60) < 1)
+    sys.advance(14 * 60); _ = e.tick(sys)
+    #expect(sys.posts == 2 && !e.onBreak(at: sys.wall))
+    #expect(e.status(wall: sys.wall, calendar: sys.calendar).breakEndsIn == nil)
+}
+
+@Test func switchingOnEndsACoffeeBreak() {
+    let e = engine(), sys = FakeSystem()
+    e.startCoffeeBreak(wall: sys.wall)
+    #expect(!e.jiggleActive(at: sys.wall, calendar: sys.calendar))
+    e.startJiggle(wall: sys.wall, calendar: sys.calendar)
+    #expect(!e.onBreak(at: sys.wall) && e.jiggleActive(at: sys.wall, calendar: sys.calendar))
+}
+
+@Test func scheduledCoffeeBreakBeginsOnceInsideWorkHours() {
+    let e = engine { $0.coffeeBreak = CoffeeBreak(scheduled: true, times: [11 * 60], minutes: 15) }, sys = FakeSystem()
+    sys.wall = at(16, 10, 59)
+    _ = e.tick(sys)
+    #expect(e.breaksBegun == 0 && !e.onBreak(at: sys.wall))
+    sys.advance(60); _ = e.tick(sys)
+    #expect(e.breaksBegun == 1 && e.onBreak(at: sys.wall))
+    e.endCoffeeBreak()
+    sys.advance(60); _ = e.tick(sys)
+    #expect(e.breaksBegun == 1 && !e.onBreak(at: sys.wall))
+    sys.advance(20 * 60); _ = e.tick(sys)
+    #expect(e.breaksBegun == 1)
+}
+
+@Test func scheduledCoffeeBreakSkipsDaysOffStoppedDaysAndTheOffSwitch() {
+    let cb = CoffeeBreak(scheduled: true, times: [11 * 60], minutes: 15)
+    let weekend = engine { $0.coffeeBreak = cb }, sat = FakeSystem()
+    sat.wall = at(21, 11, 5)
+    _ = weekend.tick(sat)
+    #expect(weekend.breaksBegun == 0)
+
+    let stopped = engine { $0.coffeeBreak = cb }, mon = FakeSystem()
+    mon.wall = at(16, 10, 30)
+    stopped.stopJiggle(wall: mon.wall, calendar: mon.calendar)
+    mon.advance(35 * 60); _ = stopped.tick(mon)
+    #expect(stopped.breaksBegun == 0)
+
+    let off = engine { $0.coffeeBreak = cb; $0.jiggle = false }, tue = FakeSystem()
+    tue.wall = at(16, 11, 5)
+    _ = off.tick(tue)
+    #expect(off.breaksBegun == 0)
+}
+
+@Test func stoppingEndsACoffeeBreak() {
+    let e = engine(), sys = FakeSystem()
+    e.startCoffeeBreak(wall: sys.wall)
+    #expect(e.onBreak(at: sys.wall))
+    e.stopJiggle(wall: sys.wall, calendar: sys.calendar)
+    #expect(!e.onBreak(at: sys.wall))
 }

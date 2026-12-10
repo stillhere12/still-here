@@ -26,6 +26,7 @@ func tempFile(_ name: String) -> URL {
     expected.intervalSecs = 30
     expected.notifyWhen = .always
     expected.icon = .ghost
+    expected.welcomed = true   // a file without the key predates the welcome
     #expect(Settings.load(from: p) == expected)
 }
 
@@ -103,4 +104,35 @@ func tempFile(_ name: String) -> URL {
     #expect(bytes(.lilac) == [88, 59, 160])
     #expect(bytes(.sage) == [20, 87, 63])
     #expect(bytes(.graphite) == [38, 38, 43])
+}
+
+/// The frog, owl and dot retired in 0.6: a saved one comes back as the
+/// newcomer that took its place, and an unknown name as the cat.
+@Test func retiredMascotsComeBackAsTheirSuccessors() throws {
+    for (old, new) in [("frog", IconStyle.snail), ("owl", .penguin), ("dot", .robot), ("mug", .mug), ("dragon", .cat)] {
+        let p = tempFile("settings.json")
+        try Data(#"{"icon":"\#(old)"}"#.utf8).write(to: p)
+        #expect(Settings.load(from: p).icon == new, "\(old)")
+    }
+}
+
+@Test func coffeeBreakDefaultsAndTidyLoading() throws {
+    let d = Settings().coffeeBreak
+    #expect(!d.scheduled && d.times == [11 * 60, 16 * 60] && d.minutes == 15)
+    let p = tempFile("settings.json")
+    try Data(#"{"coffee_break":{"scheduled":true,"times":[960,660,660,2000,-5,600,1200],"minutes":20}}"#.utf8).write(to: p)
+    let cb = Settings.load(from: p).coffeeBreak
+    #expect(cb.scheduled && cb.times == [600, 660, 960] && cb.minutes == 20)
+}
+
+/// A fresh install meets the welcome; settings saved before it existed don't.
+@Test func welcomeRunsOnFreshInstallsOnly() throws {
+    #expect(!Settings().welcomed)
+    let p = tempFile("settings.json")
+    try Data(#"{"icon":"cat"}"#.utf8).write(to: p)
+    #expect(Settings.load(from: p).welcomed)
+    var s = Settings()
+    s.welcomed = true
+    try s.save(to: p)
+    #expect(Settings.load(from: p).welcomed)
 }

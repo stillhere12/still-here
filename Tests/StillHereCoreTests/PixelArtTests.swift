@@ -95,7 +95,7 @@ private func rgba(_ image: CGImage) -> [UInt8] {
 }
 
 @Test func mascotListHasNoCursorAndElevenFriends() {
-    #expect(IconStyle.allCases.map(\.rawValue) == ["cat", "ghost", "frog", "bunny", "owl", "duck", "hamster", "sprout", "palm", "mug", "dot"])
+    #expect(IconStyle.allCases.map(\.rawValue) == ["cat", "ghost", "snail", "bunny", "penguin", "duck", "hamster", "sprout", "palm", "mug", "robot"])
 }
 
 @Test func everyMascotAnimatesWhileActive() {
@@ -107,7 +107,7 @@ private func rgba(_ image: CGImage) -> [UInt8] {
 }
 
 @Test func restingSpritesDifferFromDancing() {
-    for style in [IconStyle.cat, .frog, .bunny, .sprout, .dot] {
+    for style in [IconStyle.cat, .snail, .bunny, .penguin, .sprout, .robot] {
         #expect(style.sprite(active: false).frames[0] != style.sprite(active: true).frames[0], "\(style)")
     }
 }

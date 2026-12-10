@@ -127,8 +127,10 @@ public struct StatusInfo: Equatable, Sendable {
     public var nextStartText: String?
     public var notify: Bool
     public var paused: Bool
+    /// Seconds left of a coffee break; nil when none is under way.
+    public var breakEndsIn: Double?
 
-    public init(away: Bool, idleFor: Double, teams: TeamsStatus, jiggle: Bool, stopIn: Double?, workEndsIn: Double?, nextStartText: String?, notify: Bool, paused: Bool) {
+    public init(away: Bool, idleFor: Double, teams: TeamsStatus, jiggle: Bool, stopIn: Double?, workEndsIn: Double?, nextStartText: String?, notify: Bool, paused: Bool, breakEndsIn: Double? = nil) {
         self.away = away
         self.idleFor = idleFor
         self.teams = teams
@@ -138,6 +140,7 @@ public struct StatusInfo: Equatable, Sendable {
         self.nextStartText = nextStartText
         self.notify = notify
         self.paused = paused
+        self.breakEndsIn = breakEndsIn
     }
 }
 

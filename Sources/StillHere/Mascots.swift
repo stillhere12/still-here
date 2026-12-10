@@ -76,13 +76,15 @@ struct MascotScene: View {
     var mascotX: CGFloat = 0.5
     var animating: Bool = true
     var line: String? = nil
+    /// Raises the mascot off the ground line, in points (a hop).
+    var lift: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.ambientMotion) private var ambient
     @Environment(\.colorScheme) private var scheme
     @Environment(\.ink) private var ink
 
     init(style: IconStyle, active: Bool, daylight: Double?, mascotSize: CGFloat,
-         mascotX: CGFloat = 0.5, animating: Bool = true, line: String? = nil) {
+         mascotX: CGFloat = 0.5, animating: Bool = true, line: String? = nil, lift: CGFloat = 0) {
         self.style = style
         self.active = active
         self.daylight = daylight
@@ -90,6 +92,7 @@ struct MascotScene: View {
         self.mascotX = mascotX
         self.animating = animating
         self.line = line
+        self.lift = lift
     }
 
     /// One pixel of the art, in points: everything in the scene snaps to it.
@@ -214,7 +217,7 @@ struct MascotScene: View {
         let y = size.height - groundHeight(size) - mascotSize / 2 + below + (watery && style == .duck ? cell : 0)
         return MascotView(style: style, active: active, size: mascotSize, animating: animating)
             .opacity(night && !active ? 0.95 : 1)
-            .position(x: snap(mascotCenterX(size)), y: snap(y))
+            .position(x: snap(mascotCenterX(size)), y: snap(y - lift))
     }
 
     /// The bubble to the right of the mascot, its tail at the mascot's head.

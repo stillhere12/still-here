@@ -65,6 +65,12 @@ final class StatusItemController: NSObject {
         workspace.addObserver(self, selector: #selector(displayOptionsDidChange(_:)), name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
     }
 
+    /// Where the menu bar item is on screen, for things that fly to it.
+    func buttonFrameOnScreen() -> NSRect? {
+        guard let button = item.button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
     @objc private func clicked(_ sender: NSStatusBarButton) {
         // A right click or control-click comes with a fresh mouse-up event.
         // A press from VoiceOver or the keyboard has no event of its own, and

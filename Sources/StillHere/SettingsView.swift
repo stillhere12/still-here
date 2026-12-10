@@ -181,6 +181,10 @@ struct SettingsPageScroll: View {
             .motion(Motion.snappy, value: model.error)
         }
         .onPreferenceChange(PageHeightKey.self) { h in
+            // Only the page being switched to sets the height: while the old
+            // one fades out it would hold the window at its own height, and
+            // the window would fit twice.
+            guard section == nav.section, h > 0 else { return }
             if abs(nav.pageHeight - h) > 0.5 { nav.pageHeight = h }
         }
         .environment(\.sectionTint, section.tint)
@@ -274,84 +278,81 @@ struct OverviewPage: View {
     private var copy: StatusCopy { StatusCopy(status: model.status, settings: model.settings) }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 40) {
+        ZStack(alignment: .topLeading) {
             if model.needsAccess {
-                FirstLaunch(model: model, nav: nav)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .transition(.opacity)
+                HStack(alignment: .top, spacing: 40) {
+                    FirstLaunch(model: model, nav: nav)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    SceneFrame(style: model.settings.icon, active: copy.active, daylight: copy.workday?.progress,
+                               line: "I’ll be here. Technically.")
+                        .frame(width: 300, height: 384)
+                }
+                .transition(.opacity)
             } else {
-                status
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .transition(.opacity)
+                VStack(alignment: .leading, spacing: 20) {
+                    strip
+                    status
+                }
+                .transition(.opacity)
             }
-            SceneFrame(style: model.settings.icon, active: copy.active, daylight: copy.workday?.progress,
-                       line: model.needsAccess ? "I’ll be here. Technically." : copy.quip())
-                .frame(width: 300, height: 384)
         }
         .motion(Motion.calm, value: copy.active)
         .motion(Motion.calm, value: model.needsAccess)
         .motion(Motion.calm, value: beat.showing)
     }
 
+    /// The day so far: clocking in, the latest stretches away and the
+    /// present, four frames at most (three when the window is narrow).
+    private var strip: some View {
+        GeometryReader { geo in
+            let now = Date(), cal = Calendar.current
+            let hours = model.settings.workHours
+            let frames = StripPlan.frames(day: model.day,
+                                          clockIn: StripPlan.clockIn(day: model.day, workHours: hours, now: now, calendar: cal),
+                                          now: now, slots: geo.size.width >= 780 ? 4 : 3,
+                                          active: copy.active, onBreak: copy.onBreak,
+                                          dayOff: hours.enabled && hours.start(on: now, calendar: cal) == nil,
+                                          calendar: cal)
+            ComicStrip(frames: frames, style: model.settings.icon, season: .here(now, calendar: cal))
+        }
+        .frame(height: 332)
+    }
+
+    /// The typed status and the one action, under the strip.
     private var status: some View {
         let on = copy.active
-        return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 7) {
+        return HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(copy.title)
-                    .font(Typeface.typed(30, bold: true))
+                    .font(Typeface.typed(22, bold: true))
                     .foregroundStyle(Paper.typed)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Text(copy.detail)
-                    .font(Typeface.typed(16))
+                    .font(Typeface.typed(14))
                     .foregroundStyle(Paper.secondary)
                     .rollingNumbers()
             }
             .accessibilityElement(children: .combine)
             .motion(Motion.calm, value: copy.title)
-            HStack(spacing: 12) {
-                PrintButton(title: on ? "Stop" : "Start", symbol: on ? "pause.fill" : "play.fill") {
-                    Motion.run { if on { model.stopJiggleNow() } else { model.startJiggleNow() } }
+            Spacer(minLength: 12)
+            if beat.showing {
+                HStack(spacing: 8) {
+                    PrintedLabel(text: "Access granted", symbol: "checkmark.circle")
+                    Text("Ready to nudge.").font(.system(size: 12.5)).foregroundStyle(Paper.typed)
                 }
-                .help(on ? "Stop keeping your Mac awake" : "Keep your Mac awake now")
-                ZStack(alignment: .leading) {
-                    if beat.showing {
-                        HStack(spacing: 8) {
-                            PrintedLabel(text: "Access granted", symbol: "checkmark.circle")
-                            Text("Ready to nudge.").font(.system(size: 12.5)).foregroundStyle(Paper.typed)
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(height: 32)
-                        .overlay(Rectangle().strokeBorder(PrintInk.color(model.settings.accent), lineWidth: 1.5))
-                        .accessibilityElement(children: .combine)
-                        .onAppear { A11y.announce("Access granted") }
-                        .transition(.opacity)
-                    } else {
-                        Text("or ⌘J in the panel")
-                            .font(.system(size: 12.5))
-                            .foregroundStyle(Paper.secondary)
-                            .transition(.opacity)
-                    }
-                }
+                .padding(.horizontal, 10)
                 .frame(height: 32)
+                .overlay(Rectangle().strokeBorder(PrintInk.color(model.settings.accent), lineWidth: 1.5))
+                .accessibilityElement(children: .combine)
+                .onAppear { A11y.announce("Access granted") }
+                .transition(.opacity)
             }
-            .padding(.top, 18)
-            FactRow(label: "Last nudge", symbol: "cursorarrow") { lastNudge }
-                .padding(.top, 22)
-            if let day = copy.workday {
-                WorkdayRule(progress: day.progress, start: day.start, end: day.end)
-                    .padding(.top, 11)
+            PrintButton(title: on ? "Stop" : "Start", symbol: on ? "pause.fill" : "play.fill") {
+                Motion.run { if on { model.stopJiggleNow() } else { model.startJiggleNow() } }
             }
-            if on {
-                StopAfterSection(model: model)
-                    .padding(.top, 26)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+            .help(on ? "Stop keeping your Mac awake" : "Keep your Mac awake now")
         }
-    }
-
-    private var lastNudge: Text {
-        if let last = model.lastJiggle { return Text("\(Text(last, style: .relative)) ago") }
-        return Text("Nothing to report")
     }
 }
 
@@ -563,6 +564,7 @@ struct SchedulePage: View {
             }
             PaperRule().padding(.top, 22)
             NudgeRow(model: model)
+            CoffeeBreakRows(model: model)
             PaperRow(label: "Open at login", symbol: "power", hint: "Comes back after a restart.", rule: false) {
                 Toggle("Open at login", isOn: $model.settings.launchAtLogin)
                     .toggleStyle(PrintedSwitchStyle())
@@ -833,21 +835,30 @@ struct AppearancePage: View {
         .help("\(a.inkName) ink")
     }
 
+    /// The app and its two outline buttons, on their own line under it so
+    /// the name never has to wrap in the narrow column.
     private var about: some View {
-        HStack(spacing: 12) {
-            AppIconView(size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Still Here \(AppVersion.short)")
-                    .font(Typeface.typed(14, bold: true))
-                    .foregroundStyle(Paper.typed)
-                Text("Status: green. Whereabouts: TBD.")
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(Paper.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                AppIconView(size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "Still Here \(AppVersion.short)")
+                        .font(Typeface.typed(14, bold: true))
+                        .foregroundStyle(Paper.typed)
+                        .lineLimit(1)
+                    Text("Status: green. Whereabouts: TBD.")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Paper.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 8)
-            PrintButton(title: "Quit", primary: false) { NSApp.terminate(nil) }
+            HStack(spacing: 8) {
+                PrintButton(title: "Welcome", primary: false) { (NSApp.delegate as? AppDelegate)?.showWelcome() }
+                    .help("Play the first-launch welcome again")
+                PrintButton(title: "Quit", primary: false) { NSApp.terminate(nil) }
+            }
         }
     }
 }

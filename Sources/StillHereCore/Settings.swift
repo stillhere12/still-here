@@ -13,23 +13,43 @@ public enum NotifyWhen: String, Codable, CaseIterable, Sendable {
 
 /// The menu bar mascot. Saved by raw value, so new cases can join anywhere;
 /// UI code lists `allCases` and never switches over them exhaustively.
+/// The frog, owl and dot retired in 0.6; a saved one comes back as the
+/// newcomer that took its place (see `init(saved:)`).
 public enum IconStyle: String, Codable, CaseIterable, Sendable {
-    case cat, ghost, frog, bunny, owl, duck, hamster, sprout, palm, mug, dot
+    case cat, ghost, snail, bunny, penguin, duck, hamster, sprout, palm, mug, robot
+
+    /// A saved name, retired ones included.
+    public init?(saved raw: String) {
+        switch raw {
+        case "frog": self = .snail
+        case "owl": self = .penguin
+        case "dot": self = .robot
+        default: self.init(rawValue: raw)
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let style = IconStyle(saved: raw) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "No mascot called \(raw)"))
+        }
+        self = style
+    }
 
     /// The name people see, such as "Cat" or "Palm".
     public var title: String {
         switch self {
         case .cat: return "Cat"
         case .ghost: return "Ghost"
-        case .frog: return "Frog"
+        case .snail: return "Snail"
         case .bunny: return "Bunny"
-        case .owl: return "Owl"
+        case .penguin: return "Penguin"
         case .duck: return "Duck"
         case .hamster: return "Hamster"
         case .sprout: return "Sprout"
         case .palm: return "Palm"
         case .mug: return "Mug"
-        case .dot: return "Dot"
+        case .robot: return "Robot"
         }
     }
 }
@@ -92,6 +112,43 @@ public struct WorkHours: Codable, Equatable, Sendable {
     }
 }
 
+/// Coffee breaks. On schedule, a break begins by itself at each of `times`
+/// on a workday, inside the work hours; from the menu, one begins at once,
+/// any time. Either way Still Here keeps the Mac awake for `minutes`.
+/// Times are minutes from midnight.
+public struct CoffeeBreak: Codable, Equatable, Sendable {
+    public var scheduled: Bool
+    public var times: [Int]
+    public var minutes: Int
+
+    /// The lengths offered as pills, in minutes.
+    public static let lengths = [10, 15, 20, 30]
+    /// At most this many breaks a day.
+    public static let most = 3
+
+    public init(scheduled: Bool = false, times: [Int] = [11 * 60, 16 * 60], minutes: Int = 15) {
+        self.scheduled = scheduled
+        self.times = times
+        self.minutes = min(max(minutes, 1), 120)
+    }
+
+    enum CodingKeys: String, CodingKey { case scheduled, times, minutes }
+
+    /// Missing or broken values fall back to the defaults; times are tidied.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = CoffeeBreak()
+        self.init(scheduled: ((try? c.decodeIfPresent(Bool.self, forKey: .scheduled)) ?? nil) ?? d.scheduled,
+                  times: CoffeeBreak.tidy(((try? c.decodeIfPresent([Int].self, forKey: .times)) ?? nil) ?? d.times),
+                  minutes: ((try? c.decodeIfPresent(Int.self, forKey: .minutes)) ?? nil) ?? d.minutes)
+    }
+
+    /// Times of day that exist, in order, each once, at most `most`.
+    public static func tidy(_ times: [Int]) -> [Int] {
+        Array(Set(times.filter { (0..<24 * 60).contains($0) }).sorted().prefix(most))
+    }
+}
+
 public struct Settings: Codable, Equatable, Sendable {
     public var jiggle = true
     public var intervalSecs = 60
@@ -106,11 +163,14 @@ public struct Settings: Codable, Equatable, Sendable {
     public var icon = IconStyle.cat
     public var accent = AccentColor.peach
     public var launchAtLogin = true
+    public var coffeeBreak = CoffeeBreak()
+    /// The first-launch welcome has run, or was skipped.
+    public var welcomed = false
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case jiggle, intervalSecs, moveCursor, pattern, notify, notifyWhen, awayMinutes, showText, onlyDuringWork, workHours, icon, accent, launchAtLogin
+        case jiggle, intervalSecs, moveCursor, pattern, notify, notifyWhen, awayMinutes, showText, onlyDuringWork, workHours, icon, accent, launchAtLogin, coffeeBreak, welcomed
     }
 
     /// Missing or unknown values fall back to the defaults.
@@ -131,6 +191,9 @@ public struct Settings: Codable, Equatable, Sendable {
         icon = v(.icon, d.icon)
         accent = v(.accent, d.accent)
         launchAtLogin = v(.launchAtLogin, d.launchAtLogin)
+        coffeeBreak = v(.coffeeBreak, d.coffeeBreak)
+        // A settings file from before the welcome existed: you've been here.
+        welcomed = v(.welcomed, true)
     }
 
     public static func load(from url: URL) -> Settings {

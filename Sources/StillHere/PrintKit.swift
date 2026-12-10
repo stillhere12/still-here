@@ -202,8 +202,11 @@ struct PrintedLabel: View {
     var body: some View {
         HStack(spacing: 5) {
             if let symbol {
+                // Symbols differ in width; a fixed column keeps the words of
+                // stacked labels on one edge.
                 Image(systemName: symbol)
                     .font(.system(size: size, weight: .semibold))
+                    .frame(width: (size * 1.45).rounded(), alignment: .center)
                     .accessibilityHidden(true)
             }
             Text(text)

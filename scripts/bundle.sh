@@ -8,7 +8,7 @@
 # entry no longer matches the app, so it is cleared and macOS asks once more.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="0.5.0"
+VERSION="0.6.0"
 BUNDLE_ID="local.stillhere"
 OUT="$HOME/.cache/stillhere-build/release"
 INSTALLED="/Applications/still here.app"
