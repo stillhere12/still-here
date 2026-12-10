@@ -1,50 +1,50 @@
-# still here
+# Still Here
 
-<img src="docs/assets/app-icon.png" width="120" alt="still here icon">
+<img src="docs/assets/app-icon.png" width="96" alt="Still Here app icon">
 
-A macOS menu bar app that keeps your Mac awake during work hours, so your status stays green while you step away.
+**Stay green in Teams, Slack and Zoom while you step away.**
 
-<img src="docs/assets/menu-panel.png" width="300" alt="menu bar panel">
+Still Here is a mouse jiggler for the Mac that knows when to work. It sits in the menu bar, waits until you leave the keyboard during your work hours, then nudges the pointer a pixel and back, so your Mac stays awake and your status stays active. It never clicks or types.
 
-## What it does
+<img src="docs/assets/menu-panel.png" width="300" alt="Still Here menu bar panel">
 
-- Keeps your Mac awake on a schedule. You set work days and hours; it starts and stops by itself.
-- Acts only while you are away from the keyboard and mouse, and never clicks or types. The pointer traces a small shape and returns to the same pixel.
-- "Stop after" pauses it after 30 minutes to 4 hours, or any time you type, until your next workday.
-- Coffee breaks. Set up to three times a day and a length (10 to 30 minutes) in Schedule: at each one a notification sends you off and Still Here pauses for the break, so the pointer stays put, then picks up again on its own. While it runs you can also take one from the menu bar with ⌘B.
-- A pixel companion sits in the menu bar. It looks busy while the app works and naps the rest of the time. There are eleven to choose from (cat, ghost, snail, bunny, penguin, duck, hamster, sprout, palm, mug and robot). In Appearance they stand in a little two-colour scene whose sky follows your workday.
-- The interior is printed like office paper: pink, white and canary sheets, and one ink you pick (red, blue, violet, green or black) for every label, rule and switch. Typed values are set in Courier Prime and printed labels in Archivo, both bundled under the SIL Open Font License.
-- Your companion says a one-line aside in a speech bubble, in the spirit of old game loading screens: "Looking busy on your behalf…", "Synergy postponed."
-- Overview draws your day as a comic strip: clocking in, then each time you stepped away, with your companion keeping a tally of the nudges on the wall. Earlier strokes fade, the paper warms from morning to afternoon, and the frames dress for the season: snow, blossom, butterflies or falling leaves. Today's log stays on your Mac (`day.json` in Application Support) and starts afresh each day.
+## Why Still Here
 
-<img src="docs/assets/settings-overview.png" width="800" alt="settings, overview page">
+- **Works with any app that marks you away.** Microsoft Teams, Slack, Zoom, Discord: they all go by how long the Mac has been idle, and Still Here keeps that short. Caffeine and Amphetamine only stop the Mac from sleeping; your status still turns yellow.
+- **Only when you're away.** While you use the Mac it does nothing at all.
+- **On your schedule.** Set work days and hours and it starts and stops by itself. Pause it from the menu bar, or have it stop in 30 minutes to 4 hours.
+- **Coffee breaks.** Up to three a day on a schedule, or one right now. The pointer stays put until the break is over.
+- **Your day as a comic strip.** Each time you stepped away, and how many nudges covered for you, kept as a tally on the wall by a pixel cat.
+- **Eleven companions, five inks.** Choose who lives in your menu bar and the colour everything is printed in.
+
+<img src="docs/assets/settings-overview.png" width="800" alt="Still Here settings: the day as a comic strip">
 
 ## Install
 
-You need macOS 13 or later and Swift 6. The Command Line Tools are enough; Xcode is not needed.
+You need macOS 13 or later and Swift 6; the Command Line Tools are enough.
 
 ```bash
+git clone https://github.com/stillhere12/still-here.git
+cd still-here
 ./scripts/bundle.sh --install
 ```
 
-The script builds the app, puts it in `/Applications` and opens it. On the first launch a short welcome walks you through Accessibility access, your work hours, coffee breaks and a companion, then folds itself into the menu bar. To see it again, click Welcome in Settings → Appearance, or launch with `open -a "still here" --args --welcome`.
+The app opens with a short welcome that sets up Accessibility access, your hours, breaks and a companion. The script signs it with a local certificate it creates once, so macOS remembers the permission between builds.
 
-<img src="docs/assets/welcome.png" width="800" alt="first-launch welcome">
+<img src="docs/assets/welcome.png" width="800" alt="Still Here first-launch welcome">
 
-The app is signed with a local certificate, "Still Here Local Signing", that the script makes once in its own keychain (`~/Library/Keychains/stillhere-signing.keychain-db`). Its signature stays the same from one build to the next, so the permission survives rebuilds. When the signature does change (the first install with it, or a new certificate), the script clears the old, stale entry and macOS asks once more. If no certificate can be made, the app is signed ad hoc and asks after every rebuild.
+## Privacy
 
-## Teams and Telegram (switched off)
+Everything stays on your Mac. Still Here only checks how long you have been idle. It doesn't look at your screen, your apps or your messages, and it makes no network requests.
 
-Earlier versions read new Microsoft Teams messages through the Accessibility API and forwarded them to a Telegram bot. That part is switched off since 0.4.0, and its code is still in place. To bring it back, set `messaging` to `true` in `Sources/StillHereCore/Features.swift` and rebuild. The setup steps are in this README's git history.
+## Fair warning
 
-## A note for work use
-
-Keeping your status active while you are away may break your employer's rules.
+Keeping your status active while you're away may be against your employer's rules. Use it with judgment.
 
 ## Development
 
 ```bash
-./scripts/test.sh                   # run the tests
+./scripts/test.sh                   # tests
 SWIFT_CMD=build ./scripts/test.sh   # build only
-./scripts/dev-watch.sh              # rebuild on request; see the comments in the script
+./scripts/dev-watch.sh              # rebuild on request
 ```

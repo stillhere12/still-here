@@ -50,7 +50,6 @@ final class AppModel: ObservableObject {
     @Published var error: String?
     @Published private(set) var restartingTeams = false
     // Text the user is typing in Settings (SwiftUI @State needs Xcode's macros).
-    @Published var draftStop = ""
     @Published var draftInterval = ""
     @Published var draftToken = ""
 

@@ -9,7 +9,9 @@ build/
 _build/
 _backup/
 .DS_Store
-# Regenerated design-work output: self-check snapshots, logs, detector report.
-design/development/snapshots/
-design/development/*.log
-design/development/detect.json
+# Design notes and working files stay on this Mac.
+/design/
+/docs/superpowers/
+/.impeccable/
+/PRODUCT.md
+/DESIGN.md
