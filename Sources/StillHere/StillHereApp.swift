@@ -92,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if settingsWindow == nil {
             let w = Self.makeSettingsWindow(SettingsRoot(model: model, nav: nav, onscreen: settingsOnscreen),
                                             tabs: SettingsTabs(model: model, nav: nav),
-                                            contentSize: NSSize(width: 880, height: 640))
+                                            contentSize: NSSize(width: 880, height: Metrics.windowMinHeight + Metrics.titleBar))
             if let frame = settingsFrame { w.setFrame(frame, display: false) } else { w.center() }
             w.delegate = self
             settingsWindow = w
@@ -210,11 +210,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     /// The window's height for a page `page` points tall under a title bar
-    /// `titleBar` points tall: never under the 520 pt minimum, never taller
-    /// than the screen allows (the page scrolls then).
+    /// `titleBar` points tall: never under the content's own minimum (520 pt
+    /// below the title bar, so asking for less only bounced the window back
+    /// on every tab switch), never taller than the screen allows (the page
+    /// scrolls then).
     static func fittedHeight(page: CGFloat, titleBar: CGFloat, screen: NSScreen?) -> CGFloat {
         let most = (screen?.visibleFrame.height ?? 900) - 40
-        return min(max(Metrics.windowMinHeight, titleBar + 1 + ceil(page)), most)
+        return min(max(Metrics.windowMinHeight + titleBar, titleBar + 1 + ceil(page)), most)
     }
 
     /// Grows or shrinks the window to the page, keeping its top edge where
