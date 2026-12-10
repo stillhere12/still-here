@@ -11,20 +11,44 @@ public enum NotifyWhen: String, Codable, CaseIterable, Sendable {
     case always
 }
 
+/// The menu bar mascot. Saved by raw value, so new cases can join anywhere;
+/// UI code lists `allCases` and never switches over them exhaustively.
 public enum IconStyle: String, Codable, CaseIterable, Sendable {
-    case cat, ghost, frog, bunny, owl, sprout, dot
+    case cat, ghost, frog, bunny, owl, duck, hamster, sprout, palm, mug, dot
+
+    /// The name people see, such as "Cat" or "Palm".
+    public var title: String {
+        switch self {
+        case .cat: return "Cat"
+        case .ghost: return "Ghost"
+        case .frog: return "Frog"
+        case .bunny: return "Bunny"
+        case .owl: return "Owl"
+        case .duck: return "Duck"
+        case .hamster: return "Hamster"
+        case .sprout: return "Sprout"
+        case .palm: return "Palm"
+        case .mug: return "Mug"
+        case .dot: return "Dot"
+        }
+    }
 }
 
+/// The ink every label, rule, pill and switch is printed in. The raw values
+/// are the old accent names, so saved settings still load: `peach` is now
+/// the red ink, `lilac` violet, `sage` green and `graphite` black.
 public enum AccentColor: String, Codable, CaseIterable, Sendable {
-    case blue, lilac, sage, peach
+    case blue, lilac, sage, peach, graphite
 
-    /// sRGB components.
+    /// sRGB components of the print ink. Each keeps 5.6:1 or more on the
+    /// pink paper, the lightest-contrast of the three.
     public var rgb: (Double, Double, Double) {
         switch self {
-        case .blue: return (0.486, 0.576, 0.890)
-        case .lilac: return (0.604, 0.561, 0.878)
-        case .sage: return (0.498, 0.702, 0.651)
-        case .peach: return (0.910, 0.604, 0.490)
+        case .peach: return (138 / 255.0, 28 / 255.0, 50 / 255.0)     // #8A1C32 red
+        case .blue: return (31 / 255.0, 69 / 255.0, 168 / 255.0)      // #1F45A8 blue
+        case .lilac: return (88 / 255.0, 59 / 255.0, 160 / 255.0)     // #583BA0 violet
+        case .sage: return (20 / 255.0, 87 / 255.0, 63 / 255.0)       // #14573F green
+        case .graphite: return (38 / 255.0, 38 / 255.0, 43 / 255.0)   // #26262B black
         }
     }
 }
@@ -80,7 +104,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var onlyDuringWork = true
     public var workHours = WorkHours()
     public var icon = IconStyle.cat
-    public var accent = AccentColor.blue
+    public var accent = AccentColor.peach
     public var launchAtLogin = true
 
     public init() {}

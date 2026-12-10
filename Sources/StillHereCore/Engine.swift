@@ -46,15 +46,18 @@ public final class Engine {
     public private(set) var overrideUntil: Date?
 
     let core: Core
+    /// Teams reading and Telegram texts; see `Features.messaging`.
+    public let messaging: Bool
     let detector = Presence(awayAfter: 180)
     private var wasWorking: Bool?
     private var ignoreCursorUntil: Double?
     static let patternRadius: CGFloat = 10
     static let recentLimit = 5
 
-    public init(settings: Settings, meName: String?) {
+    public init(settings: Settings, meName: String?, messaging: Bool = true) {
         runtime = Runtime(settings: settings)
         core = Core(meName: meName)
+        self.messaging = messaging
     }
 
     public var settings: Settings { runtime.settings }
@@ -128,6 +131,7 @@ public final class Engine {
             break
         }
 
+        guard messaging else { return [] }
         let ctx = Ctx(away: presence.away, teamsFront: sys.teamsFront(), working: !s.workHours.enabled || working)
         let ncfg = NotifyConfig(notify: s.notify, when: s.notifyWhen, paused: runtime.paused, showText: s.showText, onlyDuringWork: s.onlyDuringWork)
         let texts = core.onScan(sys.scanTeams(), ctx: ctx, cfg: ncfg, now: now)

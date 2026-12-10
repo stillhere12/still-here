@@ -5,9 +5,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>local.stillhere</string>
 	<key>CFBundleName</key>
-	<string>still here</string>
+	<string>Still Here</string>
 	<key>CFBundleDisplayName</key>
-	<string>still here</string>
+	<string>Still Here</string>
 	<key>CFBundleExecutable</key>
 	<string>StillHere</string>
 	<key>CFBundleIconFile</key>
@@ -25,6 +25,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSAccessibilityUsageDescription</key>
-	<string>still here reads the microsoft teams chat list to notice new messages and keeps your mac awake.</string>
+	<string>Still Here nudges the pointer while you’re away so your Mac stays awake. It never clicks or types.</string>
 </dict>
 </plist>

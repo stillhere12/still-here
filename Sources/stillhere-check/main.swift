@@ -67,20 +67,23 @@ case "preview":
     // Writes enlarged sprite sheets and the 512 px icon for a visual check.
     let dir = URL(fileURLWithPath: args.dropFirst().first ?? ".")
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    let sheets: [(String, PixelSprite)] = [("cat-dance", Sprites.catDance), ("cat-sleep", Sprites.catSleep), ("ghost", Sprites.ghostBob), ("frog", Sprites.frogHop), ("bunny", Sprites.bunnyTwitch), ("owl", Sprites.owlBlink), ("sprout", Sprites.sproutSway), ("rest", PixelSprite.sheet([Sprites.frogRest, Sprites.bunnyRest, Sprites.sproutRest])), ("dot", Sprites.dotBreath)]
-    for (name, s) in sheets {
-        let scale = 12, gap = 6
-        let w = s.frames.count * (s.width * scale + gap)
-        guard let ctx = CGContext(data: nil, width: w, height: s.height * scale, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { continue }
-        ctx.setFillColor(Palette.paper); ctx.fill(CGRect(x: 0, y: 0, width: w, height: s.height * scale))
-        for i in s.frames.indices {
-            if let img = PixelArt.cgImage(s, frame: i, scale: scale, fg: Palette.ink, bg: Palette.mist) {
-                ctx.draw(img, in: CGRect(x: i * (s.width * scale + gap), y: 0, width: s.width * scale, height: s.height * scale))
+    // Every mascot's busy and rest loops, in colour, 8x.
+    for style in IconStyle.allCases {
+        for (loop, active) in [("busy", true), ("rest", false)] {
+            let s = style.sprite(active: active), scale = 8, gap = 8
+            let w = s.frames.count * (s.width * scale + gap)
+            guard let ctx = CGContext(data: nil, width: w, height: s.height * scale, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { continue }
+            for i in s.frames.indices {
+                if let img = PixelArt.colorCGImage(s, frame: i, palette: style.palette(), scale: scale, background: Palette.mist) {
+                    ctx.draw(img, in: CGRect(x: i * (s.width * scale + gap), y: 0, width: s.width * scale, height: s.height * scale))
+                }
             }
+            if let img = ctx.makeImage() { writePNG(img, dir.appendingPathComponent("mascot-\(style.rawValue)-\(loop).png")) }
         }
-        if let img = ctx.makeImage() { writePNG(img, dir.appendingPathComponent("\(name).png")) }
     }
-    if let icon = AppIcon.render(pixels: 512) { writePNG(icon, dir.appendingPathComponent("app-icon.png")) }
+    for px in [1024, 256, 64, 32, 16] {
+        if let icon = AppIcon.render(pixels: px) { writePNG(icon, dir.appendingPathComponent("app-icon-\(px).png")) }
+    }
     print("wrote \(dir.path)")
 default:
     print("usage: stillhere-check scan | jiggle [--pattern nudge|circle|star] | make-icon <dir>")

@@ -2,434 +2,695 @@ import AppKit
 @preconcurrency import StillHereCore
 import SwiftUI
 
-// MARK: - Pixel theme: crisp ink borders, soft paper, one calm accent
-
-enum Theme {
-    static let ink = Color(red: 0.149, green: 0.169, blue: 0.302)        // #262B4D
-    static let soft = Color(red: 0.420, green: 0.439, blue: 0.573)       // #6B7092
-    static let paper = Color(red: 0.969, green: 0.973, blue: 0.988)      // #F7F8FC
-    static let wash = Color(red: 0.933, green: 0.945, blue: 0.980)       // #EEF1FA
-    static let mist = Color(red: 0.863, green: 0.886, blue: 0.965)       // #DCE2F6
-    static let faint = Color(red: 0.788, green: 0.812, blue: 0.910)      // #C9CFE8
-    static let card = Color.white
-
-    static func accent(_ a: AccentColor) -> Color {
-        let (r, g, b) = a.rgb
-        return Color(red: r, green: g, blue: b)
-    }
-}
-
-/// Text drawn with the app's own 5×8 pixel font.
-struct PixelText: View {
-    var text: String
-    var pixel: CGFloat = 3
-    var color: Color = Theme.ink
-
-    var body: some View {
-        let layout = PixelFont.layout(text)
-        Canvas { ctx, _ in
-            var path = Path()
-            for c in layout.cells {
-                path.addRect(CGRect(x: CGFloat(c.x) * pixel, y: CGFloat(c.y) * pixel, width: pixel, height: pixel))
-            }
-            ctx.fill(path, with: .color(color))
-        }
-        .frame(width: CGFloat(max(layout.width, 1)) * pixel, height: CGFloat(PixelFont.glyphHeight) * pixel)
-        .accessibilityLabel(text)
-    }
-}
-
-extension View {
-    /// Square fill with a hard ink outline.
-    func pixelBox(fill: Color, line: CGFloat = 2) -> some View {
-        background(Rectangle().fill(fill)).overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: line))
-    }
-}
-
-struct PixelCard<Content: View>: View {
-    @ViewBuilder var content: Content
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) { content }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .pixelBox(fill: Theme.card, line: 4)
-    }
-}
-
-struct DottedRule: View {
-    var body: some View {
-        Canvas { ctx, size in
-            var x: CGFloat = 0
-            while x < size.width {
-                ctx.fill(Path(CGRect(x: x, y: 0, width: 4, height: 4)), with: .color(Theme.ink))
-                x += 8
-            }
-        }
-        .frame(height: 4)
-    }
-}
-
-struct Row<Trailing: View>: View {
-    var title: String
-    var hint: String?
-    @ViewBuilder var trailing: Trailing
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
-                if let hint { Text(hint).font(.system(size: 12.5)).foregroundStyle(Theme.soft) }
-            }
-            Spacer(minLength: 8)
-            trailing
-        }
-    }
-}
-
-struct PixelToggle: View {
-    @Binding var isOn: Bool
-    var accent: Color
-    var label: String
-
-    var body: some View {
-        Button { isOn.toggle() } label: {
-            ZStack(alignment: isOn ? .trailing : .leading) {
-                Rectangle().fill(isOn ? accent : Theme.wash)
-                Rectangle().fill(isOn ? Theme.paper : Theme.ink).frame(width: 16, height: 16).padding(4)
-            }
-            .frame(width: 48, height: 24)
-            .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "on" : "off")
-    }
-}
-
-struct PixelChip: View {
-    var title: String
-    var selected = false
-    var action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(selected ? Theme.paper : Theme.ink)
-                .padding(.horizontal, 12).frame(height: 30)
-                .pixelBox(fill: selected ? Theme.ink : Theme.wash)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct PixelButton: View {
-    var title: String
-    var fill: Color = Theme.paper
-    var textColor: Color = Theme.ink
-    var action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(textColor)
-                .padding(.horizontal, 14).frame(height: 30)
-                .pixelBox(fill: fill)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct PixelField: View {
-    var placeholder: String
-    @Binding var text: String
-    var secure = false
-    var width: CGFloat? = 180
-    var onSubmit: () -> Void = {}
-
-    var body: some View {
-        Group {
-            if secure { SecureField(placeholder, text: $text) } else { TextField(placeholder, text: $text) }
-        }
-        .textFieldStyle(.plain)
-        .font(.system(size: 13))
-        .foregroundStyle(Theme.ink)
-        .padding(.horizontal, 10).frame(width: width, height: 30)
-        .frame(maxWidth: width == nil ? .infinity : nil)
-        .pixelBox(fill: Theme.wash)
-        .onSubmit(onSubmit)
-    }
-}
-
-struct SpriteView: View {
-    var sprite: PixelSprite
-    var size: CGFloat = 32
-    var color: Color = Theme.ink
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / sprite.fps, paused: sprite.frames.count < 2)) { ctx in
-            let i = sprite.frames.count < 2 ? 0 : Int(ctx.date.timeIntervalSinceReferenceDate * sprite.fps) % sprite.frames.count
-            Image(nsImage: PixelArt.templateImage(sprite, frame: i, points: size))
-                .renderingMode(.template)
-                .interpolation(.none)
-                .foregroundStyle(color)
-        }
-        .frame(width: size, height: size)
-    }
-}
-
-// MARK: - Navigation: four places, nothing more
+// MARK: - Navigation
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case today, jiggle, messages, look
+    case overview, schedule, appearance, messages
     var id: String { rawValue }
-    var title: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .overview: return "Overview"
+        case .schedule: return "Schedule"
+        case .appearance: return "Appearance"
+        case .messages: return "Messages"
+        }
+    }
+
+    /// The SF Symbol on the section's tab.
+    var symbol: String {
+        switch self {
+        case .overview: return "house"
+        case .schedule: return "calendar"
+        case .appearance: return "paintpalette"
+        case .messages: return "paperplane"
+        }
+    }
+
+    /// The tile colour the Messages page's rows still use.
+    var tint: Color {
+        switch self {
+        case .overview: return TileColor.overview
+        case .schedule: return TileColor.schedule
+        case .appearance: return TileColor.appearance
+        case .messages: return TileColor.messages
+        }
+    }
+
+    /// The paper the section is printed on, so you know where you are
+    /// before you read.
+    var paper: Color {
+        switch self {
+        case .overview, .messages: return Paper.overview
+        case .schedule: return Paper.schedule
+        case .appearance: return Paper.panel
+        }
+    }
+
+    /// Sections with a tab. Messages hides while `Features.messaging` is off.
+    static var visible: [SettingsSection] {
+        allCases.filter { $0 != .messages || Features.messaging }
+    }
+}
+
+/// The height of the page's content, so the window can fit it.
+struct PageHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 final class SettingsNav: ObservableObject {
-    @Published var section: SettingsSection = .today
+    @Published var section: SettingsSection = .overview
+    /// How tall the current page's content is; the window grows or shrinks
+    /// to it, like a Mac settings window does from tab to tab.
+    @Published var pageHeight: CGFloat = 0
+    /// The window's title bar row, where the tabs sit. The window measures
+    /// it once shown; snapshots keep the default.
+    @Published var titleBarHeight: CGFloat = Metrics.titleBar
+}
+
+enum AppVersion {
+    static var short: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "dev"
+    }
+}
+
+// MARK: - The window
+
+/// The wordmark and the section tabs, in the window's title bar beside the
+/// traffic lights (an NSToolbar item hosts it). The current tab is filled
+/// with ink.
+struct SettingsTabs: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var nav: SettingsNav
+    @ObservedObject var hover = HoverState.settings
+
+    var body: some View {
+        let accent = model.settings.accent
+        HStack(spacing: 22) {
+            Text(verbatim: "STILL HERE")
+                .font(Typeface.wordmark(18))
+                .tracking(0.36)
+                .foregroundStyle(PrintInk.color(accent))
+                .accessibilityHidden(true)
+            HStack(spacing: 4) {
+                ForEach(SettingsSection.visible) { s in tab(s, accent: accent) }
+            }
+        }
+        .fixedSize()
+        .padding(.leading, 6)
+    }
+
+    private func tab(_ s: SettingsSection, accent: AccentColor) -> some View {
+        let on = nav.section == s
+        let hovered = hover.id == "tab.\(s.rawValue)"
+        let ink = PrintInk.color(accent)
+        return Button {
+            Motion.run(Motion.page) { nav.section = s }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: s.symbol).font(.system(size: 11, weight: .semibold))
+                Text(s.title).font(Typeface.printed(12.5)).tracking(1).textCase(.uppercase)
+            }
+            .foregroundStyle(on ? nav.section.paper : ink)
+            .padding(.horizontal, 14)
+            .frame(height: 30)
+            .background(Capsule().fill(on ? ink : (hovered ? ink.opacity(0.1) : Color.clear)))
+            .animation(Motion.quick, value: hovered)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .onHover(perform: hover.track("tab.\(s.rawValue)"))
+        .contentShape(.focusEffect, Capsule())
+        .accessibilityLabel(s.title)
+        .accessibilityAddTraits(on ? [.isSelected] : [])
+    }
 }
 
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var nav: SettingsNav
 
-    private var accent: Color { Theme.accent(model.settings.accent) }
-
     var body: some View {
+        let paper = nav.section.paper
         VStack(spacing: 0) {
-            ZStack {
-                accent
-                PixelText(text: "still here", pixel: 2, color: Theme.paper)
+            // The title bar row, where the tabs are.
+            Color.clear.frame(height: nav.titleBarHeight)
+            PaperRule().padding(.horizontal, 20)
+            ZStack(alignment: .topLeading) {
+                SettingsPageScroll(model: model, nav: nav, section: nav.section)
+                    .id(nav.section)
+                    .transition(.opacity)
             }
-            .frame(height: 30)
-            Rectangle().fill(Theme.ink).frame(height: 4)
-            HStack(spacing: 0) {
-                sidebar
-                Rectangle().fill(Theme.ink).frame(width: 4)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        PixelText(text: nav.section.title, pixel: 5)
-                        if let e = model.error {
-                            Text(e).font(.system(size: 13)).foregroundStyle(Theme.ink)
-                                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                                .pixelBox(fill: Theme.mist)
-                        }
-                        section
-                    }
-                    .padding(28)
-                    .frame(maxWidth: 640, alignment: .leading)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(Theme.paper)
-            }
+            .motion(Motion.page, value: nav.section)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .background(paper)
         .ignoresSafeArea()
-        .background(Theme.paper)
-    }
-
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(SettingsSection.allCases) { s in
-                let on = nav.section == s
-                Button { nav.section = s; model.error = nil } label: {
-                    HStack(spacing: 10) {
-                        Rectangle().fill(on ? accent : Theme.faint).frame(width: 8, height: 8)
-                        Text(s.title).font(.system(size: 14, weight: .medium)).foregroundStyle(on ? Theme.paper : Theme.ink)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 12).frame(height: 34)
-                    .background(on ? Theme.ink : Color.clear)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            Spacer()
-            HStack(spacing: 8) {
-                Rectangle().fill(model.status?.teams == .readable ? accent : Theme.faint).frame(width: 8, height: 8)
-                Text("teams · \(model.status.map { teamsText($0.teams) } ?? "…")").font(.system(size: 12)).foregroundStyle(Theme.soft)
-            }
-            .padding(.horizontal, 12)
+        .printed(model.settings.accent, on: paper)
+        .tint(PrintInk.color(model.settings.accent))
+        .frame(minWidth: Metrics.windowMinWidth, minHeight: Metrics.windowMinHeight)
+        .onChange(of: nav.section) { _ in
+            model.error = nil
+            HoverState.settings.id = nil
+            FieldFocus.shared.clear()
         }
-        .padding(.horizontal, 10).padding(.vertical, 16)
-        .frame(width: 180)
-        .background(Theme.wash)
-    }
-
-    @ViewBuilder private var section: some View {
-        switch nav.section {
-        case .today: TodaySection(model: model, accent: accent)
-        case .jiggle: JiggleSection(model: model, accent: accent)
-        case .messages: MessagesSection(model: model, accent: accent)
-        case .look: LookSection(model: model, accent: accent)
+        .onChange(of: model.needsAccess) { needs in
+            if !needs { AccessBeat.shared.celebrate() }
         }
     }
 }
 
-// MARK: - today: where things stand, and what just came in
-
-struct TodaySection: View {
+struct SettingsPageScroll: View {
     @ObservedObject var model: AppModel
-    var accent: Color
+    @ObservedObject var nav: SettingsNav
+    var section: SettingsSection
 
     var body: some View {
-        let s = model.status
-        PixelCard {
-            HStack(spacing: 18) {
-                SpriteView(sprite: model.settings.icon.sprite(active: s?.jiggle ?? false), size: 64)
-                VStack(alignment: .leading, spacing: 8) {
-                    PixelText(text: s.map { presenceText(away: $0.away, idleFor: $0.idleFor) } ?? "starting…", pixel: 3)
-                    Text(timeLine(s)).font(.system(size: 13.5)).foregroundStyle(Theme.soft)
-                }
-                Spacer()
-                PixelButton(title: s?.jiggle == true ? "stop jiggle" : "start jiggle",
-                            fill: s?.jiggle == true ? Theme.paper : accent,
-                            textColor: s?.jiggle == true ? Theme.ink : Theme.paper) {
-                    if s?.jiggle == true { model.stopJiggleNow() } else { model.startJiggleNow() }
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.sectionGap) {
+                if section == .messages, let e = model.error { ErrorBanner(text: e) }
+                SettingsPage(model: model, nav: nav, section: section)
             }
-            if let p = dayProgress {
-                HStack(spacing: 4) {
-                    ForEach(0..<12, id: \.self) { i in
-                        Rectangle().fill(Double(i) < p * 12 ? accent : Theme.mist).frame(height: 10)
-                    }
-                }
-            }
+            .padding(.horizontal, 36)
+            .padding(.top, 26)
+            .padding(.bottom, 28)
+            .frame(maxWidth: Metrics.pageWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .top)
+            .background(GeometryReader { g in Color.clear.preference(key: PageHeightKey.self, value: g.size.height) })
+            .motion(Motion.snappy, value: model.error)
         }
-        if s?.jiggle == true {
-            PixelCard {
-                Row(title: s?.stopIn.map { "stops in \(formatLeft(Int($0)))" } ?? "stop early", hint: "rests until the next workday") { EmptyView() }
-                HStack(spacing: 10) {
-                    ForEach([("30 min", 1800), ("1 h", 3600), ("2 h", 7200), ("4 h", 14400)], id: \.1) { title, secs in
-                        PixelChip(title: title) { model.stopJiggle(after: secs) }
-                    }
-                    if s?.stopIn != nil { PixelChip(title: "cancel") { model.cancelStopTimer() } }
-                    PixelField(placeholder: "or 1h45m", text: $model.draftStop, width: 110, onSubmit: setCustomStop)
-                }
-            }
+        .onPreferenceChange(PageHeightKey.self) { h in
+            if abs(nav.pageHeight - h) > 0.5 { nav.pageHeight = h }
         }
-        if !model.trusted {
-            PixelCard {
-                Row(title: "allow accessibility", hint: "needed to read teams and to jiggle") {
-                    PixelButton(title: "open settings", fill: accent, textColor: Theme.paper) { model.openAccessibilitySettings() }
-                }
-            }
-        } else if let t = s?.teams, t != .readable {
-            PixelCard {
-                Row(title: t == .notRunning ? "teams isn't running" : "teams can't be read",
-                    hint: "it needs to be opened with access; takes about 30 seconds") {
-                    PixelButton(title: model.restartingTeams ? "restarting…" : "restart teams", fill: accent, textColor: Theme.paper) { model.restartTeams() }
-                }
-            }
+        .environment(\.sectionTint, section.tint)
+    }
+}
+
+struct SettingsPage: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var nav: SettingsNav
+    var section: SettingsSection
+
+    var body: some View {
+        switch section {
+        case .overview: OverviewPage(model: model, nav: nav)
+        case .schedule: SchedulePage(model: model)
+        case .appearance: AppearancePage(model: model)
+        case .messages: MessagesPage(model: model, accent: PrintInk.color(model.settings.accent))
         }
-        if !model.recent.isEmpty {
-            PixelCard {
-                PixelText(text: "recent messages", pixel: 2)
-                ForEach(Array(model.recent.enumerated()), id: \.offset) { _, r in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(r.time).font(.system(size: 12.5)).monospacedDigit().foregroundStyle(Theme.soft)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(r.head).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink)
-                            if !r.text.isEmpty { Text(r.text).font(.system(size: 13)).foregroundStyle(Theme.soft).lineLimit(2) }
+    }
+}
+
+/// A problem with the page as a whole, above its first group (Messages).
+struct ErrorBanner: View {
+    var text: String
+
+    var body: some View {
+        Label(text, systemImage: "exclamationmark.triangle.fill")
+            .font(.callout)
+            .symbolRenderingMode(.multicolor)
+            .padding(Metrics.s)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Metrics.groupRadius, style: .continuous)
+                .fill(TileColor.attention.opacity(0.12)))
+            .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+}
+
+// MARK: - Shared pieces
+
+/// One setting on a thin rule: a printed label, a hint, the control on the right.
+struct PaperRow<Control: View>: View {
+    var label: String
+    var symbol: String? = nil
+    var hint: String? = nil
+    var rule = true
+    @ViewBuilder var control: Control
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 16) {
+                PrintedLabel(text: label, symbol: symbol)
+                    .frame(width: 112, alignment: .leading)
+                if let hint {
+                    Text(hint)
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Paper.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                control
+                if hint == nil { Spacer(minLength: 0) }
+            }
+            .padding(.vertical, 12)
+            if rule { PaperRule() }
+        }
+    }
+}
+
+/// The companion's corner of a page, framed in ink.
+struct SceneFrame: View {
+    var style: IconStyle
+    var active: Bool
+    var daylight: Double?
+    var line: String?
+    @Environment(\.ink) private var ink
+
+    var body: some View {
+        MascotScene(style: style, active: active, daylight: daylight, mascotSize: 48, mascotX: 0.2, line: line)
+            .clipped()
+            .overlay(Rectangle().strokeBorder(ink, lineWidth: 1.5))
+    }
+}
+
+// MARK: - Overview: where things stand
+
+struct OverviewPage: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var nav: SettingsNav
+    @ObservedObject var beat = AccessBeat.shared
+
+    private var copy: StatusCopy { StatusCopy(status: model.status, settings: model.settings) }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 40) {
+            if model.needsAccess {
+                FirstLaunch(model: model, nav: nav)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.opacity)
+            } else {
+                status
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.opacity)
+            }
+            SceneFrame(style: model.settings.icon, active: copy.active, daylight: copy.workday?.progress,
+                       line: model.needsAccess ? "I’ll be here. Technically." : copy.quip())
+                .frame(width: 300, height: 384)
+        }
+        .motion(Motion.calm, value: copy.active)
+        .motion(Motion.calm, value: model.needsAccess)
+        .motion(Motion.calm, value: beat.showing)
+    }
+
+    private var status: some View {
+        let on = copy.active
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 7) {
+                Text(copy.title)
+                    .font(Typeface.typed(30, bold: true))
+                    .foregroundStyle(Paper.typed)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(copy.detail)
+                    .font(Typeface.typed(16))
+                    .foregroundStyle(Paper.secondary)
+                    .rollingNumbers()
+            }
+            .accessibilityElement(children: .combine)
+            .motion(Motion.calm, value: copy.title)
+            HStack(spacing: 12) {
+                PrintButton(title: on ? "Stop" : "Start", symbol: on ? "pause.fill" : "play.fill") {
+                    Motion.run { if on { model.stopJiggleNow() } else { model.startJiggleNow() } }
+                }
+                .help(on ? "Stop keeping your Mac awake" : "Keep your Mac awake now")
+                ZStack(alignment: .leading) {
+                    if beat.showing {
+                        HStack(spacing: 8) {
+                            PrintedLabel(text: "Access granted", symbol: "checkmark.circle")
+                            Text("Ready to nudge.").font(.system(size: 12.5)).foregroundStyle(Paper.typed)
                         }
+                        .padding(.horizontal, 10)
+                        .frame(height: 32)
+                        .overlay(Rectangle().strokeBorder(PrintInk.color(model.settings.accent), lineWidth: 1.5))
+                        .accessibilityElement(children: .combine)
+                        .onAppear { A11y.announce("Access granted") }
+                        .transition(.opacity)
+                    } else {
+                        Text("or ⌘J in the panel")
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Paper.secondary)
+                            .transition(.opacity)
                     }
                 }
+                .frame(height: 32)
+            }
+            .padding(.top, 18)
+            FactRow(label: "Last nudge", symbol: "cursorarrow") { lastNudge }
+                .padding(.top, 22)
+            if let day = copy.workday {
+                WorkdayRule(progress: day.progress, start: day.start, end: day.end)
+                    .padding(.top, 11)
+            }
+            if on {
+                StopAfterSection(model: model)
+                    .padding(.top, 26)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
+    }
+
+    private var lastNudge: Text {
+        if let last = model.lastJiggle { return Text("\(Text(last, style: .relative)) ago") }
+        return Text("Nothing to report")
+    }
+}
+
+/// Quick timers while it's on: presets, a typed time, and the countdown.
+struct StopAfterSection: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var hover = HoverState.settings
+    @ObservedObject var timer = TimerChoice.shared
+
+    static let presets = [1800, 3600, 7200, 14400]
+
+    private var hint: String {
+        model.settings.workHours.enabled ? "Then it pauses until your next workday." : "Then it turns off."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PrintedLabel(text: "Stop after", symbol: "timer")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    chips
+                    field.padding(.leading, 6)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) { chips }
+                    field
+                }
+            }
+            if let e = model.error { PrintedError(text: e) }
+            if let stop = model.status?.stopIn {
+                HStack(spacing: 14) {
+                    Text("Stops in \(formatLeft(Int(stop)))")
+                        .font(Typeface.typed(14, bold: true))
+                        .foregroundStyle(Paper.typed)
+                        .rollingNumbers()
+                    PrintButton(title: "Cancel timer", primary: false) {
+                        Motion.run {
+                            model.cancelStopTimer()
+                            timer.choose(nil)
+                        }
+                        A11y.announce("Timer cancelled")
+                    }
+                }
+                .transition(.opacity)
+            } else {
+                Text(hint).font(.system(size: 12.5)).foregroundStyle(Paper.secondary)
+            }
+        }
+        .motion(Motion.calm, value: model.status?.stopIn == nil)
+    }
+
+    private var chips: some View {
+        ForEach(Self.presets, id: \.self) { secs in chip(secs) }
+    }
+
+    private var field: some View {
+        TypedField(help: "Stop after a custom time. Type a time, like 45m or 1h30m, then press Return.",
+                   placeholder: "45m", text: $model.draftStop, invalid: model.error != nil, onSubmit: setCustomStop)
+    }
+
+    private func chip(_ secs: Int) -> some View {
+        Pill(title: formatShort(secs), selected: timer.lit(model.status?.stopIn) == secs, hovered: hover.id == "stop.\(secs)",
+             spoken: "Stop after \(StatusCopy.spoken(secs))", width: 72) {
+            timer.choose(secs)
+            model.stopJiggle(after: secs)
+            A11y.announce("Stops in \(StatusCopy.spoken(secs))")
+        }
+        .onHover(perform: hover.track("stop.\(secs)"))
     }
 
     private func setCustomStop() {
         if let secs = parseDuration(model.draftStop, bare: .minutes), secs > 0 {
+            timer.choose(nil)
             model.stopJiggle(after: secs)
             model.draftStop = ""
             model.error = nil
+            A11y.announce("Stops in \(StatusCopy.spoken(min(secs, 7 * 86400)))")
         } else {
-            model.error = "use a value like 45m, 2h or 1h30m"
+            model.error = "Couldn’t read that time. Try 45m, 2h or 1h30m."
+            A11y.announce(model.error ?? "")
         }
-    }
-
-    private func timeLine(_ s: StatusInfo?) -> String {
-        guard let s else { return "" }
-        if let end = s.workEndsIn { return "work ends in \(formatLeft(Int(end)))" }
-        if let next = s.nextStartText { return "outside work hours · back \(next)" }
-        return s.jiggle ? "jiggling" : "jiggle is off"
-    }
-
-    /// Share of today's work hours already behind us.
-    private var dayProgress: Double? {
-        let wh = model.settings.workHours
-        guard wh.enabled, let end = model.status?.workEndsIn else { return nil }
-        let today = wh.hours(forDay: (Calendar.current.component(.weekday, from: Date()) + 5) % 7)
-        let total = Double((today.end - today.start) * 60)
-        return total > 0 ? min(1, max(0, 1 - end / total)) : nil
     }
 }
 
-// MARK: - jiggle: when, how often, how
+// MARK: - First launch
 
-struct JiggleSection: View {
+/// Overview while Still Here has no Accessibility access: three numbered
+/// steps, the first one the only one that blocks.
+struct FirstLaunch: View {
     @ObservedObject var model: AppModel
-    var accent: Color
-    private let names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-    private let presets = [("30 s", 30), ("1 min", 60), ("2 min", 120), ("5 min", 300)]
+    @ObservedObject var nav: SettingsNav
 
     var body: some View {
-        PixelCard {
-            Row(title: "work hours", hint: "jiggle starts and stops by itself") {
-                PixelToggle(isOn: $model.settings.workHours.enabled, accent: accent, label: "use work hours")
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Before you step away")
+                .font(Typeface.typed(30, bold: true))
+                .foregroundStyle(Paper.typed)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Three things, about a minute.")
+                .font(Typeface.typed(16))
+                .foregroundStyle(Paper.secondary)
+                .padding(.top, 7)
+            PaperRule().padding(.top, 16)
+            step(1, "Allow Accessibility",
+                 "Still Here moves the pointer by a pixel while you’re away. It never clicks or types. macOS asks first; then switch Still Here on in the list.") {
+                PrintButton(title: "Allow access…", symbol: "hand.raised") { model.openAccessibilitySettings() }
+                    .help("Asks macOS for access, then opens Privacy & Security")
             }
-            if model.settings.workHours.enabled {
-                DottedRule()
+            step(2, "Check your hours", ScheduleSummary.text(model.settings.workHours)) {
+                PrintButton(title: "Change…", primary: false) { Motion.run(Motion.page) { nav.section = .schedule } }
+            }
+            step(3, "Pick a companion", "\(model.settings.icon.displayName), for now. Ten more wait in Appearance.") {
+                PrintButton(title: "Choose…", primary: false) { Motion.run(Motion.page) { nav.section = .appearance } }
+            }
+        }
+    }
+
+    private func step<Action: View>(_ n: Int, _ title: String, _ detail: String, @ViewBuilder action: () -> Action) -> some View {
+        FirstLaunchStep(number: n, title: title, detail: detail, action: action())
+    }
+}
+
+/// One numbered step of the first launch, on a thin rule.
+struct FirstLaunchStep<Action: View>: View {
+    var number: Int
+    var title: String
+    var detail: String
+    var action: Action
+    @Environment(\.ink) private var ink
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 14) {
+                Text("\(number)")
+                    .font(Typeface.typed(22, bold: true))
+                    .foregroundStyle(ink)
+                    .frame(width: 22, alignment: .leading)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 5) {
+                    PrintedLabel(text: title, size: 12)
+                    Text(detail)
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Paper.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Step \(number): \(title). \(detail)")
+                action
+            }
+            .padding(.vertical, 14)
+            PaperRule()
+        }
+    }
+}
+
+/// "Mon–Fri, 9:00–18:00. It starts and stops by itself."
+enum ScheduleSummary {
+    static func text(_ wh: WorkHours) -> String {
+        guard wh.enabled else { return "Work hours are off. Start it from the menu bar whenever you like." }
+        let on = (0..<min(7, wh.days.count)).filter { wh.days[$0].on }
+        guard !on.isEmpty else { return "No workdays yet. Turn some on in Schedule." }
+        let days = runs(on).map { $0.count > 2 ? "\(Weekdays.short[$0.first!])–\(Weekdays.short[$0.last!])" : $0.map { Weekdays.short[$0] }.joined(separator: ", ") }
+            .joined(separator: ", ")
+        let hours = wh.sameEveryDay
+            ? "\(time(wh.days[0].start))–\(time(wh.days[0].end))"
+            : "different hours each day"
+        return "\(days), \(hours). It starts and stops by itself."
+    }
+
+    /// Consecutive day numbers grouped: [0,1,2,4] → [[0,1,2],[4]].
+    static func runs(_ days: [Int]) -> [[Int]] {
+        var out: [[Int]] = []
+        for d in days {
+            if let last = out.last?.last, last == d - 1 { out[out.count - 1].append(d) } else { out.append([d]) }
+        }
+        return out
+    }
+
+    /// 9:00, 18:30.
+    static func time(_ minutes: Int) -> String { String(format: "%d:%02d", minutes / 60 % 24, minutes % 60) }
+}
+
+// MARK: - Schedule: when it works by itself
+
+struct SchedulePage: View {
+    @ObservedObject var model: AppModel
+
+    private var hours: WorkHours { model.settings.workHours }
+
+    /// Monday is 0.
+    private var today: Int { (Calendar.current.component(.weekday, from: Date()) + 5) % 7 }
+    private var now: Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 40) {
+                    controls.frame(maxWidth: .infinity, alignment: .leading)
+                    week.frame(width: 280)
+                }
+                VStack(alignment: .leading, spacing: 24) {
+                    controls
+                    week
+                }
+            }
+            PaperRule().padding(.top, 22)
+            NudgeRow(model: model)
+            PaperRow(label: "Open at login", symbol: "power", hint: "Comes back after a restart.", rule: false) {
+                Toggle("Open at login", isOn: $model.settings.launchAtLogin)
+                    .toggleStyle(PrintedSwitchStyle())
+            }
+        }
+        .motion(Motion.calm, value: hours.enabled)
+        .motion(Motion.calm, value: hours.sameEveryDay)
+    }
+
+    private var controls: some View {
+                VStack(alignment: .leading, spacing: 0) {
+            PaperRow(label: "Work hours", symbol: "calendar", hint: "Starts and stops by itself on these days.") {
+                Toggle("Work hours", isOn: $model.settings.workHours.enabled)
+                    .toggleStyle(PrintedSwitchStyle())
+            }
+            if hours.enabled {
+                Group {
+                    PaperRow(label: "Days", rule: false) {
+                        WeekdayPicker(days: $model.settings.workHours.days)
+                    }
+                    PaperRow(label: "Same hours", symbol: "repeat", hint: "Every day the same") {
+                        Toggle("Same hours every day", isOn: $model.settings.workHours.sameEveryDay)
+                            .toggleStyle(PrintedSwitchStyle())
+                    }
+                    if hours.sameEveryDay {
+                        PaperRow(label: "Hours") {
+                            HoursEditor(start: $model.settings.workHours.days[0].start,
+                                        end: $model.settings.workHours.days[0].end)
+                        }
+                    } else {
+                        perDay
+                    }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            } else {
+                Text("Outside work hours, start it from the menu bar.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(Paper.secondary)
+                    .padding(.top, 12)
+            }
+        }
+    }
+
+    private var week: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PrintedLabel(text: "This week")
+            WeekGrid(hours: hours, today: today, now: now)
+        }
+    }
+
+    private var onDays: [Int] { (0..<min(7, hours.days.count)).filter { hours.days[$0].on } }
+
+    /// One row of times for each day that is on.
+    @ViewBuilder private var perDay: some View {
+        if onDays.isEmpty {
+            Text("No workdays. Turn on a day above to set its hours.")
+                .font(.system(size: 12.5))
+                .foregroundStyle(Paper.secondary)
+                .padding(.vertical, 12)
+        }
+        ForEach(onDays, id: \.self) { i in
+            let day = hours.days[i]
+            VStack(alignment: .leading, spacing: 0) {
+                PaperRow(label: Weekdays.short[i], rule: day.start < day.end) {
+                    TimeRange(name: Weekdays.names[i], start: $model.settings.workHours.days[i].start,
+                              end: $model.settings.workHours.days[i].end)
+                }
+                if day.start >= day.end {
+                    PrintedError(text: "Ends before it starts, so it never runs.")
+                        .padding(.leading, 128)
+                        .padding(.bottom, 10)
+                    PaperRule()
+                }
+            }
+        }
+    }
+}
+
+/// How often it nudges: presets, a typed interval, and the promise.
+struct NudgeRow: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var hover = HoverState.settings
+
+    static let presets: [(String, Int)] = [("30 s", 30), ("1 min", 60), ("2 min", 120), ("5 min", 300)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    ForEach(0..<7, id: \.self) { i in
-                        PixelChip(title: names[i], selected: model.settings.workHours.days[i].on) {
-                            model.settings.workHours.days[i].on.toggle()
-                        }
-                    }
+                    choices
+                    Spacer(minLength: 12)
+                    promise.frame(width: 190, alignment: .leading)
                 }
-                if model.settings.workHours.sameEveryDay {
-                    HStack(spacing: 14) {
-                        TimeField(label: "from", minutes: $model.settings.workHours.days[0].start)
-                        TimeField(label: "to", minutes: $model.settings.workHours.days[0].end)
-                        Spacer()
-                        PixelChip(title: "different each day") { model.settings.workHours.sameEveryDay = false }
-                    }
-                } else {
-                    ForEach(0..<7, id: \.self) { i in
-                        if model.settings.workHours.days[i].on {
-                            HStack(spacing: 14) {
-                                Text(names[i]).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).frame(width: 36, alignment: .leading)
-                                TimeField(label: "from", minutes: $model.settings.workHours.days[i].start)
-                                TimeField(label: "to", minutes: $model.settings.workHours.days[i].end)
-                            }
-                        }
-                    }
-                    PixelChip(title: "same hours every day") { model.settings.workHours.sameEveryDay = true }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) { choices }
+                    promise.padding(.leading, 128)
                 }
             }
+            .padding(.vertical, 12)
+            if let e = model.error {
+                PrintedError(text: e).padding(.bottom, 10)
+            }
+            PaperRule()
         }
-        PixelCard {
-            Row(title: "every \(formatShort(model.settings.intervalSecs))", hint: "only while you're not using the mac") { EmptyView() }
-            HStack(spacing: 10) {
-                ForEach(presets, id: \.1) { title, secs in
-                    PixelChip(title: title, selected: model.settings.intervalSecs == secs) { model.settings.intervalSecs = secs }
-                }
-                PixelField(placeholder: "or 90s, 3m", text: $model.draftInterval, width: 110, onSubmit: setCustomInterval)
-            }
-            DottedRule()
-            Row(title: "move the pointer", hint: model.settings.moveCursor ? "draws slowly, then returns to the same pixel" : "off: an invisible nudge only") {
-                PixelToggle(isOn: $model.settings.moveCursor, accent: accent, label: "move the pointer")
-            }
-            if model.settings.moveCursor {
-                HStack(spacing: 10) {
-                    ForEach(CursorPattern.allCases, id: \.self) { p in
-                        PixelChip(title: p == .nudge ? "1 px" : p.rawValue, selected: model.settings.pattern == p) { model.settings.pattern = p }
-                    }
-                }
-            }
+    }
+
+    @ViewBuilder private var choices: some View {
+        PrintedLabel(text: "Nudge every", symbol: "cursorarrow")
+            .frame(width: 120, alignment: .leading)
+        ForEach(Self.presets, id: \.1) { preset in chip(preset.0, preset.1) }
+        TypedField(help: "Custom interval. Type an interval, like 90s or 3m, then press Return.",
+                   placeholder: "90s", text: $model.draftInterval, invalid: model.error != nil, onSubmit: setCustomInterval)
+            .padding(.leading, 6)
+    }
+
+    private var promise: some View {
+        Text("Only while you’re away. It never clicks or types.")
+            .font(.system(size: 12.5))
+            .foregroundStyle(Paper.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func chip(_ title: String, _ secs: Int) -> some View {
+        Pill(title: title, selected: model.settings.intervalSecs == secs, hovered: hover.id == "interval.\(secs)",
+             spoken: "Every \(StatusCopy.spoken(secs))", width: 72) {
+            model.settings.intervalSecs = secs
         }
-        PixelCard {
-            Row(title: "open at login") {
-                PixelToggle(isOn: $model.settings.launchAtLogin, accent: accent, label: "open at login")
-            }
-        }
+        .onHover(perform: hover.track("interval.\(secs)"))
     }
 
     private func setCustomInterval() {
@@ -437,193 +698,156 @@ struct JiggleSection: View {
             model.settings.intervalSecs = clampInterval(secs)
             model.draftInterval = ""
             model.error = nil
+            A11y.announce("Every \(StatusCopy.spoken(model.settings.intervalSecs))")
         } else {
-            model.error = "use a value like 45s, 2m or 1h30m"
+            model.error = "Couldn’t read that interval. Try 90s or 3m."
+            A11y.announce(model.error ?? "")
         }
     }
 }
 
-/// Hours and minutes stored as minutes from midnight.
-struct TimeField: View {
-    var label: String
-    @Binding var minutes: Int
+// MARK: - Appearance: the companion and the ink
 
-    var body: some View {
-        HStack(spacing: 6) {
-            Text(label).font(.system(size: 12.5)).foregroundStyle(Theme.soft)
-            DatePicker("", selection: Binding(
-                get: { Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date() },
-                set: { let c = Calendar.current.dateComponents([.hour, .minute], from: $0); minutes = (c.hour ?? 0) * 60 + (c.minute ?? 0) }
-            ), displayedComponents: .hourAndMinute)
-            .labelsHidden()
-            .fixedSize()
-            .accessibilityLabel(label)
-        }
-    }
-}
-
-// MARK: - messages: the bot, then what it sends
-
-struct MessagesSection: View {
+struct AppearancePage: View {
     @ObservedObject var model: AppModel
-    var accent: Color
+    @ObservedObject var hover = HoverState.settings
+    @Environment(\.ink) private var ink
+    @Environment(\.paper) private var paper
 
     var body: some View {
-        if model.connected && model.setup == .idle {
-            PixelCard {
-                HStack(spacing: 14) {
-                    Rectangle().fill(accent).frame(width: 12, height: 12)
-                    VStack(alignment: .leading, spacing: 6) {
-                        PixelText(text: "@\(model.botUsername ?? "your bot")", pixel: 2)
-                        Text(model.chatName.map { "sends to \($0)" } ?? "telegram is connected").font(.system(size: 12.5)).foregroundStyle(Theme.soft)
-                    }
-                    Spacer()
-                    PixelButton(title: "test") { model.sendTest() }
-                    PixelButton(title: "change…") { model.beginBotSetup() }
+        VStack(alignment: .leading, spacing: 0) {
+            PrintedLabel(text: "Companion")
+            HStack(spacing: 0) {
+                ForEach(Array(IconStyle.allCases.enumerated()), id: \.element) { i, style in
+                    cell(style, last: i == IconStyle.allCases.count - 1)
                 }
             }
-            options
-        } else {
-            setup
+            .overlay(Rectangle().strokeBorder(ink, lineWidth: 1.5))
+            .padding(.top, 10)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 40) {
+                    previews
+                    inkAndAbout.frame(width: 296)
+                }
+                VStack(alignment: .leading, spacing: 26) {
+                    previews
+                    inkAndAbout.frame(maxWidth: 420)
+                }
+            }
+            .padding(.top, 26)
         }
     }
 
-    @ViewBuilder private var options: some View {
-        PixelCard {
-            Row(title: "send teams messages", hint: model.paused ? "paused for now" : nil) {
-                HStack(spacing: 10) {
-                    if model.settings.notify { PixelChip(title: model.paused ? "resume" : "pause") { model.setPaused(!model.paused) } }
-                    PixelToggle(isOn: $model.settings.notify, accent: accent, label: "send teams messages to telegram")
-                }
-            }
-            if model.settings.notify {
-                DottedRule()
-                Row(title: "when", hint: whenHint) { EmptyView() }
-                HStack(spacing: 10) {
-                    PixelChip(title: "i'm away", selected: model.settings.notifyWhen == .away) { model.settings.notifyWhen = .away }
-                    PixelChip(title: "not in teams", selected: model.settings.notifyWhen == .notInTeams) { model.settings.notifyWhen = .notInTeams }
-                    PixelChip(title: "always", selected: model.settings.notifyWhen == .always) { model.settings.notifyWhen = .always }
-                }
-                if model.settings.notifyWhen != .always {
-                    Row(title: "away after \(model.settings.awayMinutes) min", hint: "without mouse or keyboard") {
-                        HStack(spacing: 6) {
-                            PixelChip(title: "−") { model.settings.awayMinutes = max(1, model.settings.awayMinutes - 1) }
-                            PixelChip(title: "+") { model.settings.awayMinutes = min(120, model.settings.awayMinutes + 1) }
+    private var previews: some View {
+        HStack(alignment: .top, spacing: 16) {
+            preview(active: true, daylight: 0.4, line: "Looking busy on your behalf…", caption: "At work")
+            preview(active: false, daylight: nil, line: "Nap privileges granted.", caption: "Off the clock")
+        }
+    }
+
+    private var inkAndAbout: some View {
+                VStack(alignment: .leading, spacing: 0) {
+                    PrintedLabel(text: "Ink")
+                    HStack(spacing: 0) {
+                        ForEach(PrintInk.order, id: \.self) { a in
+                            swatch(a)
+                            if a != PrintInk.order.last { Spacer(minLength: 8) }
                         }
                     }
+                    .padding(.top, 12)
+                    Text("One ink prints every label, rule and switch.")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Paper.secondary)
+                        .padding(.top, 12)
+                    PaperRule().padding(.top, 22)
+                    about.padding(.top, 16)
                 }
-                DottedRule()
-                Row(title: "include message text", hint: "off: only who wrote and where") {
-                    PixelToggle(isOn: $model.settings.showText, accent: accent, label: "include message text")
-                }
-                if model.settings.workHours.enabled {
-                    Row(title: "only during work hours", hint: "evenings and weekends stay quiet") {
-                        PixelToggle(isOn: $model.settings.onlyDuringWork, accent: accent, label: "only during work hours")
-                    }
-                }
+    }
+
+    private func cell(_ style: IconStyle, last: Bool) -> some View {
+        let selected = model.settings.icon == style
+        let hovered = hover.id == "mascot.\(style.rawValue)"
+        return Button { Motion.run(Motion.snappy) { model.settings.icon = style } } label: {
+            VStack(spacing: 8) {
+                MascotView(style: style, active: selected, size: 48, animating: selected || hovered,
+                           stillFrame: selected ? 0 : 1)
+                Text(style.displayName)
+                    .font(Typeface.printed(11))
+                    .tracking(0.9)
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .foregroundStyle(selected ? paper : ink)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+            .background(selected ? ink : (hovered ? ink.opacity(0.1) : Color.clear))
+            .overlay(alignment: .trailing) {
+                if !last { Rectangle().fill(ink.opacity(0.38)).frame(width: 1) }
+            }
+            .animation(Motion.quick, value: hovered)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(scale: Metrics.tilePressScale))
+        .onHover(perform: hover.track("mascot.\(style.rawValue)"))
+        .contentShape(.focusEffect, Rectangle())
+        .accessibilityLabel(style.displayName)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func preview(active: Bool, daylight: Double?, line: String, caption: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SceneFrame(style: model.settings.icon, active: active, daylight: daylight, line: line)
+                .frame(width: 228, height: 200)
+            PrintedLabel(text: caption)
         }
     }
 
-    @ViewBuilder private var setup: some View {
-        PixelCard {
-            PixelText(text: "1 · create a bot", pixel: 2)
-            Text("in telegram, open @BotFather, send /newbot and follow the steps. paste the token it gives you.")
-                .font(.system(size: 13)).foregroundStyle(Theme.soft)
-            HStack(spacing: 10) {
-                PixelField(placeholder: "123456789:AA…", text: $model.draftToken, secure: true, width: nil) { model.checkToken(model.draftToken) }
-                PixelButton(title: model.setup == .checking ? "checking…" : "check", fill: accent, textColor: Theme.paper) { model.checkToken(model.draftToken) }
-            }
-        }
-        if let username = stepUsername {
-            PixelCard {
-                PixelText(text: "2 · say hello", pixel: 2)
-                Text("open @\(username) in telegram and send it any message, like \"hi\".").font(.system(size: 13)).foregroundStyle(Theme.soft)
-                PixelButton(title: isWaiting ? "waiting for your message…" : "i sent it, find my chat", fill: accent, textColor: Theme.paper) {
-                    if !isWaiting && !isFound { model.findChat() }
-                }
-            }
-        }
-        if case .found(_, let chat) = model.setup {
-            PixelCard {
-                PixelText(text: "3 · done", pixel: 2)
-                Text("found \(chat.name.isEmpty ? "your chat" : chat.name). teams messages will go there.").font(.system(size: 13)).foregroundStyle(Theme.soft)
-                HStack(spacing: 10) {
-                    PixelButton(title: "save and say hi", fill: accent, textColor: Theme.paper) { model.saveBot(); model.draftToken = "" }
-                    PixelButton(title: "start over") { model.cancelBotSetup(); model.beginBotSetup() }
-                }
-            }
-        }
-        HStack(spacing: 10) {
-            if model.connected {
-                PixelButton(title: "keep the current bot") { model.cancelBotSetup() }
-                PixelButton(title: "disconnect") { model.disconnectBot() }
-            }
-            Text("the token stays in a file only your mac user can read.").font(.system(size: 12)).foregroundStyle(Theme.soft)
-        }
-    }
-
-    private var whenHint: String {
-        switch model.settings.notifyWhen {
-        case .away: return "only after you've stepped away"
-        case .notInTeams: return "when you're away, or working in another app"
-        case .always: return "every new message"
-        }
-    }
-    private var stepUsername: String? {
-        switch model.setup {
-        case .tokenOK(let u), .waiting(let u), .found(let u, _): return u
-        default: return nil
-        }
-    }
-    private var isWaiting: Bool { if case .waiting = model.setup { return true }; return false }
-    private var isFound: Bool { if case .found = model.setup { return true }; return false }
-}
-
-// MARK: - look: your friend and its colour
-
-struct LookSection: View {
-    @ObservedObject var model: AppModel
-    var accent: Color
-
-    var body: some View {
-        PixelCard {
-            Row(title: "mascot", hint: "dances while jiggling, rests after work") { EmptyView() }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 12) {
-                ForEach(IconStyle.allCases, id: \.self) { style in
-                    let on = model.settings.icon == style
-                    Button { model.settings.icon = style } label: {
-                        VStack(spacing: 8) {
-                            SpriteView(sprite: style.sprite(active: true), size: 40)
-                            Text(style.title).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.ink)
+    private func swatch(_ a: AccentColor) -> some View {
+        let selected = model.settings.accent == a
+        let color = PrintInk.color(a)
+        return Button { Motion.run(Motion.snappy) { model.settings.accent = a } } label: {
+            VStack(spacing: 7) {
+                Circle()
+                    .fill(color)
+                    .frame(width: 30, height: 30)
+                    .overlay {
+                        if selected {
+                            Circle().strokeBorder(color, lineWidth: 1.5).padding(-4).transition(.opacity)
                         }
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .pixelBox(fill: on ? Theme.mist : Theme.wash, line: on ? 4 : 2)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(style.title)
-                }
+                    .padding(4)
+                Text(a.inkName)
+                    .font(Typeface.printed(11, weight: selected ? 800 : 600))
+                    .tracking(0.9)
+                    .textCase(.uppercase)
+                    .foregroundStyle(ink)
             }
+            .contentShape(Rectangle())
         }
-        PixelCard {
-            Row(title: "colour", hint: "one calm accent everywhere") {
-                HStack(spacing: 10) {
-                    ForEach(AccentColor.allCases, id: \.self) { a in
-                        Button { model.settings.accent = a } label: {
-                            Rectangle().fill(Theme.accent(a)).frame(width: 26, height: 26)
-                                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: model.settings.accent == a ? 4 : 2))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(a.rawValue)
-                    }
-                }
+        .buttonStyle(PressableStyle())
+        .contentShape(.focusEffect, Circle())
+        .accessibilityLabel("\(a.inkName) ink")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .help("\(a.inkName) ink")
+    }
+
+    private var about: some View {
+        HStack(spacing: 12) {
+            AppIconView(size: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: "Still Here \(AppVersion.short)")
+                    .font(Typeface.typed(14, bold: true))
+                    .foregroundStyle(Paper.typed)
+                Text("Status: green. Whereabouts: TBD.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(Paper.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-        }
-        PixelCard {
-            Row(title: "still here \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")",
-                hint: "a quiet helper for being here, even when you're not") {
-                PixelButton(title: "quit") { NSApp.terminate(nil) }
-            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            PrintButton(title: "Quit", primary: false) { NSApp.terminate(nil) }
         }
     }
 }

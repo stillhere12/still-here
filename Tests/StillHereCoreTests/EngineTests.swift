@@ -164,3 +164,31 @@ func engine(_ edit: (inout Settings) -> Void = { _ in }) -> Engine {
     let gif = e.tick(sys).compactMap { o -> Data? in if case .animation(let g, _) = o { return g }; return nil }.first
     #expect(gif == GIF.make(IconStyle.frog.sprite(active: false)))
 }
+
+final class CountingSystem: SystemPort {
+    let inner = FakeSystem()
+    var scans = 0
+    func sample() -> InputSample { inner.sample() }
+    func postMouseMoved() { inner.postMouseMoved() }
+    func trace(_ points: [CGPoint]) { inner.trace(points) }
+    func teamsFront() -> Bool { inner.teamsFront() }
+    func scanTeams() -> TeamsScan { scans += 1; return inner.scanTeams() }
+    var now: Double { inner.now }
+    var wall: Date { inner.wall }
+    var calendar: Calendar { inner.calendar }
+}
+
+@Test func messagingOffStillJigglesButNeverReadsTeamsOrSends() {
+    let e = Engine(settings: Settings(), meName: nil, messaging: false), sys = CountingSystem()
+    sys.inner.wall = at(16, 17, 59)
+    #expect(e.tick(sys).isEmpty)
+    sys.inner.advance(120)
+    #expect(e.tick(sys).isEmpty)
+    #expect(sys.scans == 0)
+    #expect(sys.inner.posts >= 1)
+    #expect(e.recent.isEmpty)
+}
+
+@Test func messagingIsOffInThisBuild() {
+    #expect(Features.messaging == false)
+}

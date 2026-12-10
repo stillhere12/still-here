@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still Here, the system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Courier+Prime:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ar{font-family:"Archivo",system-ui,sans-serif}.cp{font-family:"Courier Prime","Courier New",monospace}.sf{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.lb{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.v{font-family:"Courier Prime","Courier New",monospace;font-size:13px;line-height:1.25;color:var(--carbon);white-space:nowrap}
+.f{display:flex;align-items:center;gap:8px;padding:7px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)}
+.sw{position:relative;flex:none;width:34px;height:20px;padding:0;border-radius:10px;border:1.5px solid var(--ink);background:transparent}
+.sw .k{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--ink)}.sw.on{background:var(--ink)}.sw.on .k{left:15px;background:var(--ply)}
+.pill{flex:1;height:26px;border-radius:13px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:0 10px;white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--ply)}.pill.hv{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.mrow{display:flex;justify-content:space-between;align-items:center;width:100%;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--carbon);text-align:left}
+.mrow.hv{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.sp{display:block;flex:none;background-repeat:no-repeat;background-size:auto 100%;image-rendering:pixelated;animation:sp 1.6s steps(8,jump-none) infinite}
+.bub{position:relative;background:#F9F9F6;border:1.5px solid var(--ink);border-radius:10px;padding:7px 10px 8px}
+.bub::before{content:"";position:absolute;left:-6.5px;bottom:11px;width:10px;height:10px;background:inherit;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+@keyframes sp{from{background-position:0 0}to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.sp,.bub{animation:none}}
+.win{position:relative;box-sizing:border-box;border-radius:12px;overflow:hidden;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.tab{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:15px;color:var(--ink);text-decoration:none;font-weight:700;font-stretch:75%;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.tab.on{background:var(--ink);color:var(--ply)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 16px;border-radius:16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.btn.on{background:var(--ink);color:var(--ply)}
+.hint{font:12.5px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--sec)}
+.field{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font-family:"Courier Prime",monospace;font-size:15px;color:var(--carbon)}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;width:48px;height:40px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.day.on{background:var(--ink);color:var(--ply)}
+.row{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 10px;border-right:1px solid color-mix(in srgb,var(--ink) 38%,transparent);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.cell.on{background:var(--ink);color:var(--ply)}
+.err{display:flex;align-items:center;gap:6px;font:12.5px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink)}
+.sw.fx{outline:2px solid var(--ink);outline-offset:2px}.pill.fx{outline:2px solid var(--ink);outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:13px;color:#20243A}
+.t th,.t td{text-align:left;vertical-align:middle;padding:9px 12px 9px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.t thead th{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink)}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t code{font-family:"Courier Prime",monospace;font-size:13px;color:#20243A}
+.cat-busy{background-image:url(/_blob/b6fb4887db0bb865ca65f748a4ff53ac)}
+.ghost-busy{background-image:url(/_blob/5927345348528cd792a9549ebfb0bc39)}
+.frog-busy{background-image:url(/_blob/6aae396ee706bb43ce9e3f16636621eb);animation-duration:1.333s}
+.bunny-busy{background-image:url(/_blob/8193e5ccd1c2f156c0b7ec55a8e653cb)}
+.owl-busy{background-image:url(/_blob/0ce07df8314f484d0e7cf3a1b4def26a)}
+.duck-busy{background-image:url(/_blob/f7eeec50e887653b41374a720c69cab6)}
+.hamster-busy{background-image:url(/_blob/4aeecaadfa51ebadfea1dac79fa93590);animation-duration:1.333s}
+.sprout-busy{background-image:url(/_blob/d25236a7ee647e3a0a81b4d536f7054c)}
+.palm-busy{background-image:url(/_blob/2eff753ede0ce5379a476548ef5f1acc)}
+.mug-busy{background-image:url(/_blob/d67cccb297d2dd0f7a45f70d1789b042);animation-duration:1.2s;animation-timing-function:steps(6,jump-none)}
+.dot-busy{background-image:url(/_blob/1087cb331fbf0032559107f31dfa9e8a);animation-duration:2s}
+</style>
+</helmet>
+<div style="--ink:#8A1C32;--ply:#F9F9F6;--carbon:#20243A;--sec:#4D4859;width:1440px;height:1460px;box-sizing:border-box;padding:64px;background:#F9F9F6;color:#20243A;font-family:'Archivo',system-ui,sans-serif">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:48px;padding-bottom:26px;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+    <h2 style="margin:0;font-weight:900;font-stretch:62%;line-height:.9;color:var(--ink);font-size:64px">The system</h2>
+    <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;width:520px;font-size:16px">Three papers, five inks, two printed voices and the system face. Every control is a standard Mac control, printed in the chosen ink.</p>
+  </div>
+  <section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:40px">
+    <div><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Paper</h3><div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:18px;margin-top:20px"><div style="display:flex;flex-direction:column;gap:10px">
+        <span style="display:block;height:150px;background:#F9F9F6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:17px;color:var(--ink)">White ply</span>
+        <span class="cp" style="font-size:13px;color:#20243A">#F9F9F6</span><span style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px">Overview, first launch</span></div><div style="display:flex;flex-direction:column;gap:10px">
+        <span style="display:block;height:150px;background:#F6E9A0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:17px;color:var(--ink)">Canary ply</span>
+        <span class="cp" style="font-size:13px;color:#20243A">#F6E9A0</span><span style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px">Schedule, the day sky</span></div><div style="display:flex;flex-direction:column;gap:10px">
+        <span style="display:block;height:150px;background:#F5CBD3;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:17px;color:var(--ink)">Pink ply</span>
+        <span class="cp" style="font-size:13px;color:#20243A">#F5CBD3</span><span style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px">Panel, Appearance</span></div></div></div>
+    <div><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Ink</h3><p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;margin-top:8px;font-size:13px">The accent you pick in Appearance. Contrast is on the pink ply, the lowest of the three; all pass 4.5:1.</p>
+      <div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:12px;margin-top:16px"><div style="display:flex;flex-direction:column;gap:8px">
+        <span style="display:block;height:64px;background:#8A1C32"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Red</span>
+        <span class="cp" style="font-size:12px;color:#20243A">#8A1C32 · 6.3:1</span></div><div style="display:flex;flex-direction:column;gap:8px">
+        <span style="display:block;height:64px;background:#1F45A8"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Blue</span>
+        <span class="cp" style="font-size:12px;color:#20243A">#1F45A8 · 5.8:1</span></div><div style="display:flex;flex-direction:column;gap:8px">
+        <span style="display:block;height:64px;background:#583BA0"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Violet</span>
+        <span class="cp" style="font-size:12px;color:#20243A">#583BA0 · 5.6:1</span></div><div style="display:flex;flex-direction:column;gap:8px">
+        <span style="display:block;height:64px;background:#14573F"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Green</span>
+        <span class="cp" style="font-size:12px;color:#20243A">#14573F · 5.8:1</span></div><div style="display:flex;flex-direction:column;gap:8px">
+        <span style="display:block;height:64px;background:#26262B"></span>
+        <span style="font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Black</span>
+        <span class="cp" style="font-size:12px;color:#20243A">#26262B · 10.3:1</span></div></div>
+      <div style="display:flex;gap:28px;margin-top:22px;font-size:13px">
+        <span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;background:#20243A;"></span> <span class="cp">#20243A</span> typed text</span><span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;background:#4D4859;"></span> <span class="cp">#4D4859</span> secondary</span><span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;background:#F9F9F6;box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span> <span class="cp">#F9F9F6</span> bubble</span></div></div>
+  </section>
+  <section style="margin-top:48px"><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Type</h3><div style="margin-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 38%,transparent)"><div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+        <div><span style="font-weight:900;font-stretch:62%;font-size:44px;line-height:1;letter-spacing:.02em;color:var(--ink)">STILL HERE</span></div><div><span style="display:block;font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Archivo Condensed Black</span><p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px;margin-top:3px">Wordmark and titles. Width 62, weight 900.</p></div></div><div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+        <div><span class="lb" style="font-size:13px"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5l8.5 5-3.9 1.3-1.6 3.7z"></path></svg>Last nudge · Stop after</span></div><div><span style="display:block;font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Archivo Condensed Bold</span><p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px;margin-top:3px">Printed labels, pills, tabs. 11 pt caps, +0.1 em.</p></div></div><div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+        <div><span class="cp" style="font-size:22px;font-weight:700;color:#20243A">Keeping your Mac awake</span><span class="cp" style="display:block;margin-top:4px;font-size:15px;color:#4D4859">Work ends in 2 h 15 min</span></div><div><span style="display:block;font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">Courier Prime</span><p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px;margin-top:3px">Everything the app fills in: status, times, what the companion says.</p></div></div><div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+        <div><span class="sf" style="font-size:17px;color:#20243A">Settings…  ·  Quit Still Here</span><span class="hint" style="display:block;margin-top:4px">Only while you’re away. It never clicks or types.</span></div><div><span style="display:block;font-weight:800;font-stretch:75%;font-size:15px;color:#20243A">SF Pro, the system face</span><p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;font-size:13px;margin-top:3px">Menu rows and longer hints, so the panel still behaves like a Mac menu.</p></div></div></div></section>
+  <section style="margin-top:48px"><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Controls</h3>
+    <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:30px 36px;margin-top:22px"><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><button type="button" class="sw on" role="switch" aria-checked="true" aria-label="On"><span class="k"></span></button><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Off"><span class="k"></span></button><button type="button" class="sw on fx" role="switch" aria-checked="true" aria-label="Focused"><span class="k"></span></button></div><span class="lb" style="font-size:11px;color:#4D4859">Switch on, off, focus</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><button type="button" class="pill" style="flex:none;width:58px">1 h</button><button type="button" class="pill hv" style="flex:none;width:58px">2 h</button><button type="button" class="pill on" style="flex:none;width:58px">4 h</button><button type="button" class="pill fx" style="flex:none;width:58px">30 s</button></div><span class="lb" style="font-size:11px;color:#4D4859">Pill: rest, hover, chosen, focus</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><button type="button" class="btn on"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"></path></svg>Stop</button><button type="button" class="btn">Change…</button></div><span class="lb" style="font-size:11px;color:#4D4859">Button: main, other</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><label class="field" style="width:96px"><span class="lb" style="font-size:11px">From</span><input aria-label="Start" value="10:00" style="width:52px;border:0;background:transparent;font:inherit;color:inherit;padding:0"></label><label class="field" style="width:96px;border-bottom-style:dashed"><span class="lb" style="font-size:11px">Or</span><input aria-label="Custom" value="soon" style="width:52px;border:0;background:transparent;font:inherit;color:inherit;padding:0"></label></div><span class="lb" style="font-size:11px;color:#4D4859">Field: rest, error</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><button type="button" class="day on">Mon</button><button type="button" class="day">Sat</button></div><span class="lb" style="font-size:11px;color:#4D4859">Day: on, off</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><span class="tab on"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.2 8 2.8l5.5 4.4v6.3h-11z"></path><path d="M6.4 13.5V10h3.2v3.5"></path></svg>Overview</span><span class="tab"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1"></rect><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3"></path></svg>Schedule</span></div><span class="lb" style="font-size:11px;color:#4D4859">Tab: current, other</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><div style="width:220px;background:#F5CBD3;padding:4px"><button type="button" class="mrow"><span>Settings…</span><span style="color:#4D4859">⌘,</span></button><button type="button" class="mrow hv"><span>Quit Still Here</span><span style="color:#4D4859">⌘Q</span></button></div></div><span class="lb" style="font-size:11px;color:#4D4859">Menu row: rest, hover</span></div><div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><div style="min-height:34px;display:flex;align-items:center;gap:10px"><div style="display:flex;align-items:flex-end;gap:12px;background:#F5CBD3;padding:10px 14px"><span class="sp cat-busy" style="width:48px;height:48px" aria-hidden="true"></span><p class="bub v" style="margin:0 0 16px">Buffering enthusiasm…</p></div></div><span class="lb" style="font-size:11px;color:#4D4859">Speech bubble</span></div></div></section>
+  <section style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;margin-top:48px">
+    <div><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Companions, one scale</h3><p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;margin-top:8px;font-size:13px">Three points per pixel, one baseline, everywhere. The art is not redrawn: only its frame changed.</p>
+      <div style="display:flex;justify-content:space-between;margin-top:22px;padding-bottom:12px;border-bottom:1.5px solid var(--ink)"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp cat-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">cat</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp ghost-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">ghost</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp frog-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">frog</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp bunny-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">bunny</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp owl-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">owl</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp duck-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">duck</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp hamster-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">hamster</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp sprout-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">sprout</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp palm-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">palm</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp mug-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">mug</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="sp dot-busy" style="width:48px;height:48px" aria-hidden="true"></span><span class="lb" style="font-size:11px">dot</span></div></div></div>
+    <div><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Motion and measure</h3>
+      <ul style="margin:14px 0 0;padding:0 0 0 18px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:14px;line-height:1.55;color:#20243A">
+        <li>Status lines type in once when the panel opens, 24 ms a character.</li>
+        <li>The bubble pops in once, 300 ms; a state change swaps the line in place.</li>
+        <li>Companions loop at their own frame rate; with Reduce Motion all of it holds still.</li>
+        <li>Panel 300 pt; content edge 14 pt; menu rows 24 pt; pills 26 pt.</li>
+        <li>Corners: window and panel 12, bubble 10, pills and tabs fully round.</li>
+      </ul></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

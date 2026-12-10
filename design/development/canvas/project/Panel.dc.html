@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still Here panel, prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Courier+Prime:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lb{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.v{font-family:"Courier Prime","Courier New",monospace;font-size:13px;line-height:1.2;color:var(--carbon);white-space:nowrap}
+.f{display:flex;align-items:center;gap:8px;padding:7px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)}
+.sw{position:relative;width:34px;height:20px;padding:0;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;transition:background-color .16s ease-out}
+.sw .k{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:left .18s cubic-bezier(.2,.9,.25,1),background-color .16s}
+.sw.on{background:var(--ink)}.sw.on .k{left:15px;background:var(--ply)}
+.pill{flex:1;height:26px;border-radius:13px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:0;cursor:pointer;transition:background-color .12s ease-out}
+.pill:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}.pill.on{background:var(--ink);color:var(--ply)}
+.mrow{display:flex;justify-content:space-between;align-items:center;width:100%;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--carbon);text-align:left;cursor:pointer}
+.mrow:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ty{display:block;width:calc(var(--n) * 1ch);max-width:100%;overflow:hidden;white-space:nowrap;animation:type calc(var(--n) * 24ms) steps(var(--n)) var(--d,0s) both}
+.sp{display:block;background-repeat:no-repeat;background-size:auto 100%;image-rendering:pixelated;animation:sp 1.6s steps(8,jump-none) infinite}
+.cat-busy{background-image:url(/_blob/b6fb4887db0bb865ca65f748a4ff53ac)}
+.cat-rest{background-image:url(/_blob/41cbfcf3438aedc27832c254cf9b2bc9);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.ghost-busy{background-image:url(/_blob/5927345348528cd792a9549ebfb0bc39)}
+.ghost-rest{background-image:url(/_blob/bd477c77d77dbaa3f68ff96d9698b647);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.frog-busy{background-image:url(/_blob/6aae396ee706bb43ce9e3f16636621eb);animation-duration:1.333s}
+.frog-rest{background-image:url(/_blob/f586f3c52383469e662e5d77ae57e053);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.bunny-busy{background-image:url(/_blob/8193e5ccd1c2f156c0b7ec55a8e653cb)}
+.bunny-rest{background-image:url(/_blob/adf18a0a30fbf5bbbcf9d63030917892);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.owl-busy{background-image:url(/_blob/0ce07df8314f484d0e7cf3a1b4def26a)}
+.owl-rest{background-image:url(/_blob/b1fbc01fc4fb270c632a97e64f4931c3);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.duck-busy{background-image:url(/_blob/f7eeec50e887653b41374a720c69cab6)}
+.duck-rest{background-image:url(/_blob/5a7e4fdbd3d141eb9cedf416e4b66265);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.hamster-busy{background-image:url(/_blob/4aeecaadfa51ebadfea1dac79fa93590);animation-duration:1.333s}
+.hamster-rest{background-image:url(/_blob/04cc96b061e677788fb722b009417a2c);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.sprout-busy{background-image:url(/_blob/d25236a7ee647e3a0a81b4d536f7054c)}
+.sprout-rest{background-image:url(/_blob/6bae23a3165985dc3fca6e30854ef0e0);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.palm-busy{background-image:url(/_blob/2eff753ede0ce5379a476548ef5f1acc)}
+.palm-rest{background-image:url(/_blob/7038d36ae2fd7b2cb9ab3c4318b99894);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.mug-busy{background-image:url(/_blob/d67cccb297d2dd0f7a45f70d1789b042);animation-duration:1.2s;animation-timing-function:steps(6,jump-none)}
+.mug-rest{background-image:url(/_blob/96d2941c6c2d60e7496bdff24edea1ad);animation-duration:3.2s;animation-timing-function:steps(4,jump-none)}
+.dot-busy{background-image:url(/_blob/1087cb331fbf0032559107f31dfa9e8a);animation-duration:2s}
+.dot-rest{background-image:url(/_blob/4cda8029bdbb5f1c057bf59899b71761);animation-duration:4s;animation-timing-function:steps(4,jump-none)}
+.bub{position:relative;background:#F9F9F6;border:1.5px solid var(--ink);border-radius:10px;padding:7px 10px 8px;transform-origin:0 100%;animation:pop .3s cubic-bezier(.2,.9,.25,1) .35s both}
+.bub::before{content:"";position:absolute;left:-6.5px;bottom:11px;width:10px;height:10px;background:inherit;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+@keyframes pop{from{opacity:0;transform:scale(.86)}}
+@keyframes sp{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes type{from{width:0}}
+@keyframes stamp{from{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.ty,.stamp,.sp,.bub{animation:none}.sw,.sw .k,.pill{transition:none}}
+</style>
+</helmet>
+<div style="--ink:{{ink}};--ply:#F5CBD3;--carbon:#20243A;--sec:#4D4859;width:300px;font-family:'Archivo',system-ui,sans-serif">
+  <div style="width:300px;background:var(--ply);border-radius:12px;padding:6px 0;color:var(--ink)">
+    <div style="height:40px;padding:0 14px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-weight:900;font-stretch:62%;font-size:17px;letter-spacing:.02em">STILL HERE</span>
+      <button type="button" class="sw {{swCls}}" role="switch" aria-checked="{{ariaOn}}" aria-label="Keep your Mac awake" title="Keep your Mac awake (⌘J)" onClick="{{toggle}}"><span class="k"></span></button>
+    </div>
+    <div style="margin:0 8px;padding:10px 6px 8px;border-top:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+      <span class="ty" style="--n:{{titleN}};--d:.15s;margin-top:2px;font-family:'Courier Prime',monospace;font-size:16px;line-height:1.2;font-weight:700;color:var(--carbon)">{{title}}</span>
+      <span class="ty" style="--n:{{detailN}};--d:.55s;margin-top:3px;font-family:'Courier Prime',monospace;font-size:13px;line-height:1.2;color:var(--sec)">{{detail}}</span>
+      <sc-if value="{{needsAccess}}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:10px;padding:9px 10px;border:1.5px solid var(--ink);display:flex;flex-direction:column;gap:7px">
+          <span class="lb"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.6v4.2M8 11.2v.1"></path></svg>Action needed</span>
+          <span style="font:12px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--carbon)">Still Here needs Accessibility access to nudge the pointer.</span>
+          <button type="button" class="pill on" style="flex:none;height:28px">Allow access…</button>
+        </div>
+      </sc-if>
+      <div style="margin-top:8px">
+        <div class="f">
+          <span class="lb"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5l8.5 5-3.9 1.3-1.6 3.7z"></path></svg>Last nudge</span>
+          <span class="v" style="margin-left:auto">40 sec ago</span>
+        </div>
+      </div>
+      <sc-if value="{{on}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:8px;margin-top:11px" aria-label="Workday, 57 percent, 10:00 to 18:00">
+          <span class="v" style="font-size:11px">10:00</span>
+          <div style="position:relative;flex:1;height:8px" aria-hidden="true">
+            <div style="position:absolute;left:0;right:0;top:3px;border-top:1px dashed color-mix(in srgb,var(--ink) 55%,transparent)"></div>
+            <div style="position:absolute;left:0;width:57%;top:3px;height:2px;background:var(--ink)"></div>
+            <div style="position:absolute;left:calc(57% - 3px);top:1px;width:6px;height:6px;background:var(--ink)"></div>
+          </div>
+          <span class="v" style="font-size:11px">18:00</span>
+        </div>
+      </sc-if>
+      <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
+        <span class="sp {{spriteCls}}" style="width:48px;height:48px" aria-hidden="true"></span>
+        <p class="bub" style="margin:0 0 16px;font-family:'Courier Prime',monospace;font-size:13px;line-height:1.3;color:var(--carbon)">{{quip}}</p>
+      </div>
+    </div>
+    <sc-if value="{{on}}" hint-placeholder-val="{{ true }}">
+      <div style="margin:0 8px;padding:8px 6px 2px;border-top:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+        <div style="display:flex;align-items:center;justify-content:space-between;height:14px">
+          <span class="lb">Stop after</span>
+          <sc-if value="{{timerOn}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{cancel}}" style="border:0;background:transparent;padding:0;font:12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer">Cancel timer</button>
+          </sc-if>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <sc-for list="{{pills}}" as="p" hint-placeholder-count="4">
+            <button type="button" class="pill {{p.cls}}" aria-pressed="{{p.pressed}}" aria-label="{{p.spoken}}" onClick="{{p.pick}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <div style="margin:10px 14px 4px;border-top:1px solid color-mix(in srgb,var(--ink) 38%,transparent)"></div>
+    <div style="padding:0 6px;display:flex;flex-direction:column">
+      <button type="button" class="mrow"><span>Settings…</span><span style="color:var(--sec)">⌘,</span></button>
+      <button type="button" class="mrow"><span>Quit Still Here</span><span style="color:var(--sec)">⌘Q</span></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ink":{"editor":"enum","options":["Red","Blue","Violet","Green","Black"],"default":"Red","section":"Look"},"companion":{"editor":"enum","options":["Cat","Ghost","Frog","Bunny","Owl","Duck","Hamster","Sprout","Palm","Mug","Dot"],"default":"Cat","section":"Look"},"needsAccess":{"editor":"boolean","default":false,"section":"State"},"$preview":{"width":300,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const inks = { Red: '#8A1C32', Blue: '#1F45A8', Violet: '#583BA0', Green: '#14573F', Black: '#26262B' };
+    const st = this.state || {};
+    const on = st.on !== false;
+    const timer = on ? (st.timer || null) : null;
+    const name = this.props.companion || 'Cat';
+    const presets = [[1800, '30 min', '30 minutes'], [3600, '1 h', '1 hour'], [7200, '2 h', '2 hours'], [14400, '4 h', '4 hours']];
+    const label = {};
+    presets.forEach(([s, l]) => { label[s] = l; });
+    const title = on ? 'Keeping your Mac awake' : 'Your Mac can sleep';
+    const detail = !on ? 'Start whenever duty calls' : (timer ? 'Stops in ' + label[timer] : 'Work ends in 2 h 15 min');
+    const quip = !on ? 'Your dot, your call.' : (timer ? 'Working to a hard stop…' : 'Adding a slide about slides…');
+    return {
+      ink: inks[this.props.ink] || inks.Red,
+      title: title,
+      titleN: title.length,
+      detail: detail,
+      detailN: detail.length,
+      quip: quip,
+      quipN: quip.length,
+      on: on,
+      ariaOn: on ? 'true' : 'false',
+      swCls: on ? 'on' : '',
+      needsAccess: !!this.props.needsAccess,
+      stamp: on ? 'On duty' : 'Off duty',
+      companionName: name,
+      spriteCls: name.toLowerCase() + (on ? '-busy' : '-rest'),
+      timerOn: !!timer,
+      toggle: () => this.setState({ on: !on, timer: null }),
+      cancel: () => this.setState({ timer: null }),
+      pills: presets.map(([secs, l, spoken]) => ({
+        label: l,
+        spoken: 'Stop after ' + spoken,
+        cls: timer === secs ? 'on' : '',
+        pressed: timer === secs ? 'true' : 'false',
+        pick: () => this.setState({ timer: timer === secs ? null : secs })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

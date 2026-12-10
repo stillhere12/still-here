@@ -85,9 +85,22 @@ func tempFile(_ name: String) -> URL {
     #expect(s.icon == .cat && s.intervalSecs == 30)
 }
 
-@Test func accentDefaultsToBlueAndDecodes() throws {
-    #expect(Settings().accent == .blue)
+@Test func accentDefaultsToRedInkAndDecodes() throws {
+    #expect(Settings().accent == .peach)
     let p = tempFile("settings.json")
     try Data(#"{"accent":"sage"}"#.utf8).write(to: p)
     #expect(Settings.load(from: p).accent == .sage)
+}
+
+/// The accents are print inks; the raw values stay so saved settings load.
+@Test func accentsAreTheFivePrintInks() {
+    func bytes(_ a: AccentColor) -> [Int] {
+        let (r, g, b) = a.rgb
+        return [r, g, b].map { Int(($0 * 255).rounded()) }
+    }
+    #expect(bytes(.peach) == [138, 28, 50])
+    #expect(bytes(.blue) == [31, 69, 168])
+    #expect(bytes(.lilac) == [88, 59, 160])
+    #expect(bytes(.sage) == [20, 87, 63])
+    #expect(bytes(.graphite) == [38, 38, 43])
 }

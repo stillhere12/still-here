@@ -36,7 +36,7 @@ enum SetupStage: Equatable {
 
 @MainActor
 final class AppModel: ObservableObject {
-    @Published var settings: Settings { didSet { if !syncingFromEngine, settings != oldValue { settingsChanged() } } }
+    @Published var settings: Settings { didSet { if !syncingFromEngine, settings != oldValue { settingsChanged(from: oldValue) } } }
     @Published private(set) var status: StatusInfo?
     @Published private(set) var recent: [RecentItem] = []
     @Published private(set) var lastJiggle: Date?
@@ -64,35 +64,61 @@ final class AppModel: ObservableObject {
     private var timer: Timer?
     private var sleepAssertion: SleepAssertion?
     private var poller: Task<Void, Never>?
+    private var accessWatcher: AccessWatcher?
+    private var trustChecks: Task<Void, Never>?
+    /// The Accessibility repair is clearing the old entry.
+    private var repairing = false
+    /// When Still Here last asked macOS for Accessibility access.
+    private var accessAsked: Date?
 
     init(selfCheck: Bool = false) {
         DataFiles.migrateFromTeamsie()
-        let s = Settings.load(from: DataFiles.settings)
+        var s = Settings.load(from: DataFiles.settings)
+        // Moving the pointer is what Still Here does, not an option any more.
+        s.moveCursor = true
         settings = s
         secrets = try? Secrets.load(from: DataFiles.env)
-        engine = Engine(settings: s, meName: secrets?.meName)
+        engine = Engine(settings: s, meName: secrets?.meName, messaging: Features.messaging)
         connected = secrets != nil
         guard !selfCheck else { return }
 
-        if let secrets { Task { await sender.setClient(TelegramClient(token: secrets.token, chatID: secrets.chatID)); await fetchBotName() } }
-        if !trusted { AX.requestTrust() }
-        if !Teams.isRunning { DispatchQueue.global().async { Teams.launchWithAccess() } }
+        // macOS changes the permission while Still Here runs, and applies
+        // it without a relaunch: notice that at once (see AccessWatcher).
+        accessWatcher = AccessWatcher { [weak self] in self?.checkTrustSoon() }
+        if Features.messaging {
+            if let secrets { Task { await sender.setClient(TelegramClient(token: secrets.token, chatID: secrets.chatID)); await fetchBotName() } }
+            if !Teams.isRunning { DispatchQueue.global().async { Teams.launchWithAccess() } }
+        }
         LoginItem.setEnabled(s.launchAtLogin)
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        // Lets macOS batch the wake-up with others; ticks may land 0.2 s late.
+        timer?.tolerance = 0.2
         tick()
-        startPoller()
+        if Features.messaging { startPoller() }
     }
 
-    var needsSetup: Bool { !connected }
+    /// The Telegram bot isn't set up yet (only when messaging is on).
+    /// Fills in a sample state for `--self-check` screenshots, with or
+    /// without the Accessibility permission.
+    func showSample(_ s: StatusInfo, needsAccess: Bool = false) {
+        status = s
+        lastJiggle = Date().addingTimeInterval(-40)
+        trusted = !needsAccess
+    }
+
+    var needsSetup: Bool { Features.messaging && !connected }
+
+    /// The Mac's Accessibility setting blocks jiggling.
+    var needsAccess: Bool { !trusted }
 
     // MARK: engine
 
     private func tick() {
         guard !ticking else { return }
         ticking = true
-        trusted = AX.isTrusted()
+        updateTrust()
         queue.async {
             let engine = self.engine
             let out = engine.tick(self.system)
@@ -110,24 +136,25 @@ final class AppModel: ObservableObject {
                 }
                 self.updateSleepAssertion(active: st.jiggle && !locked)
                 self.ticking = false
-                Task { await self.sender.enqueue(out) }
+                if Features.messaging, !out.isEmpty { Task { await self.sender.enqueue(out) } }
             }
         }
     }
 
     private func updateSleepAssertion(active: Bool) {
         if active, sleepAssertion == nil {
-            sleepAssertion = SleepAssertion.hold(reason: "still here keeps the display awake while jiggling")
+            sleepAssertion = SleepAssertion.hold(reason: "Still Here is keeping the display awake")
         } else if !active {
             sleepAssertion = nil
         }
     }
 
-    private func settingsChanged() {
+    private func settingsChanged(from old: Settings) {
         let s = settings
         try? s.save(to: DataFiles.settings)
         queue.async { self.engine.runtime.settings = s }
-        LoginItem.setEnabled(s.launchAtLogin)
+        // Registering the login item is a system call; only when it changes.
+        if s.launchAtLogin != old.launchAtLogin { LoginItem.setEnabled(s.launchAtLogin) }
     }
 
     private func withRuntime(_ f: @escaping (Runtime) -> Void) {
@@ -169,8 +196,87 @@ final class AppModel: ObservableObject {
         }
     }
 
+    // MARK: Accessibility permission
+
+    /// What every "allow Accessibility" button and menu item does. Without
+    /// access it first clears Still Here's own entry in the Accessibility
+    /// list: an entry made for a build with another signature still shows
+    /// as switched on but no longer applies, and while it is there macOS
+    /// doesn't ask again. Then macOS asks (its prompt leads to the list),
+    /// and only if no prompt comes up does the list open directly, so the
+    /// two don't pile up. With access already on it only updates the app.
     func openAccessibilitySettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+        refreshTrust()
+        guard !trusted, !repairing else { return }
+        repairing = true
+        // tccutil takes a moment; the main thread stays free meanwhile.
+        DispatchQueue.global(qos: .userInitiated).async {
+            AX.resetOwnAccess()
+            DispatchQueue.main.async { self.askForAccess(openSettingsIfNoPrompt: true) }
+        }
+    }
+
+    /// At launch without access, once Settings is on screen: lets macOS show
+    /// its prompt (it does only while the list has no entry for this app).
+    func requestAccessAtLaunch() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            self?.askForAccess(openSettingsIfNoPrompt: false)
+        }
+    }
+
+    /// Reads the permission now and a few times over the next seconds:
+    /// macOS can take a moment to apply a switch, and right after a quick
+    /// on-off it may still report the old value for a moment.
+    func checkTrustSoon() {
+        refreshTrust()
+        trustChecks?.cancel()
+        trustChecks = Task { @MainActor [weak self] in
+            for gap in [0.25, 0.25, 0.5, 1, 1, 2] as [Double] {
+                try? await Task.sleep(nanoseconds: UInt64(gap * 1_000_000_000))
+                if Task.isCancelled { return }
+                self?.refreshTrust()
+            }
+        }
+    }
+
+    private func askForAccess(openSettingsIfNoPrompt: Bool) {
+        repairing = false
+        refreshTrust()
+        guard !trusted else { return }
+        let asked = Date()
+        accessAsked = asked
+        AX.requestTrust()
+        checkTrustSoon()
+        guard openSettingsIfNoPrompt else { return }
+        // macOS's prompt comes up a moment later as another app in front,
+        // and its button opens System Settings. When nothing else came to
+        // the front (no prompt: macOS shows it only while the list has no
+        // entry, and newer versions may not show it at all), open the list.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard let self, !self.trusted, self.accessAsked == asked else { return }
+            let otherApp = self.accessWatcher?.otherAppActivated ?? .distantPast
+            if otherApp < asked { AX.openSettings() }
+        }
+    }
+
+    /// Reads the permission; on a change, runs the engine at once, so a new
+    /// grant takes effect without waiting for the next tick.
+    private func refreshTrust() {
+        if updateTrust() { tick() }
+    }
+
+    /// Reads the permission and tells VoiceOver when it changed. True on a
+    /// change.
+    @discardableResult
+    private func updateTrust() -> Bool {
+        let now = AX.isTrusted()
+        guard now != trusted else { return false }
+        trusted = now
+        A11y.announce(now ? "Accessibility access is on. Still Here can keep your Mac awake."
+                          : "Accessibility access is off. Still Here can't keep your Mac awake.")
+        return true
     }
 
     // MARK: Telegram commands
@@ -314,4 +420,46 @@ final class AppModel: ObservableObject {
     }
 
     func sendTest() { Task { await sender.enqueue([.text(Copy.test)]) } }
+}
+
+/// Tells the model when the Accessibility permission may have changed.
+/// macOS posts "com.apple.accessibility.api" to every app when a switch in
+/// Privacy & Security > Accessibility changes; it is delivered at once, even
+/// while Still Here is in the background. Coming to the front counts too
+/// (often back from System Settings). Also notes when another app came to
+/// the front: macOS's permission prompt, or System Settings. Lives as long
+/// as the model, that is, as long as the app.
+@MainActor
+final class AccessWatcher: NSObject {
+    private let onChange: @MainActor () -> Void
+    private(set) var otherAppActivated = Date.distantPast
+
+    init(onChange: @escaping @MainActor () -> Void) {
+        self.onChange = onChange
+        super.init()
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(accessibilityChanged(_:)),
+            name: NSNotification.Name("com.apple.accessibility.api"), object: nil,
+            suspensionBehavior: .deliverImmediately)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(appDidBecomeActive(_:)),
+            name: NSApplication.didBecomeActiveNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(appDidActivate(_:)),
+            name: NSWorkspace.didActivateApplicationNotification, object: nil)
+    }
+
+    /// May arrive on any thread.
+    @objc nonisolated private func accessibilityChanged(_ note: Notification) {
+        Task { @MainActor [weak self] in self?.onChange() }
+    }
+
+    @objc private func appDidBecomeActive(_ note: Notification) { onChange() }
+
+    @objc private func appDidActivate(_ note: Notification) {
+        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        if let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            otherAppActivated = Date()
+        }
+    }
 }

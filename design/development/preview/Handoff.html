@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still Here, handoff to SwiftUI</title>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Courier+Prime:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ar{font-family:"Archivo",system-ui,sans-serif}.cp{font-family:"Courier Prime","Courier New",monospace}.sf{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.lb{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.v{font-family:"Courier Prime","Courier New",monospace;font-size:13px;line-height:1.25;color:var(--carbon);white-space:nowrap}
+.f{display:flex;align-items:center;gap:8px;padding:7px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)}
+.sw{position:relative;flex:none;width:34px;height:20px;padding:0;border-radius:10px;border:1.5px solid var(--ink);background:transparent}
+.sw .k{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--ink)}.sw.on{background:var(--ink)}.sw.on .k{left:15px;background:var(--ply)}
+.pill{flex:1;height:26px;border-radius:13px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:0 10px;white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--ply)}.pill.hv{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.mrow{display:flex;justify-content:space-between;align-items:center;width:100%;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--carbon);text-align:left}
+.mrow.hv{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.sp{display:block;flex:none;background-repeat:no-repeat;background-size:auto 100%;image-rendering:pixelated;animation:sp 1.6s steps(8,jump-none) infinite}
+.bub{position:relative;background:#F9F9F6;border:1.5px solid var(--ink);border-radius:10px;padding:7px 10px 8px}
+.bub::before{content:"";position:absolute;left:-6.5px;bottom:11px;width:10px;height:10px;background:inherit;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+@keyframes sp{from{background-position:0 0}to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.sp,.bub{animation:none}}
+.win{position:relative;box-sizing:border-box;border-radius:12px;overflow:hidden;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.tab{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:15px;color:var(--ink);text-decoration:none;font-weight:700;font-stretch:75%;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.tab.on{background:var(--ink);color:var(--ply)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 16px;border-radius:16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.btn.on{background:var(--ink);color:var(--ply)}
+.hint{font:12.5px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--sec)}
+.field{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font-family:"Courier Prime",monospace;font-size:15px;color:var(--carbon)}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;width:48px;height:40px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.day.on{background:var(--ink);color:var(--ply)}
+.row{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 10px;border-right:1px solid color-mix(in srgb,var(--ink) 38%,transparent);background:transparent;color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.cell.on{background:var(--ink);color:var(--ply)}
+.err{display:flex;align-items:center;gap:6px;font:12.5px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink)}
+.sw.fx{outline:2px solid var(--ink);outline-offset:2px}.pill.fx{outline:2px solid var(--ink);outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:13px;color:#20243A}
+.t th,.t td{text-align:left;vertical-align:middle;padding:9px 12px 9px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.t thead th{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink)}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t code{font-family:"Courier Prime",monospace;font-size:13px;color:#20243A}
+</style>
+</helmet>
+<div style="--ink:#8A1C32;--ply:#F9F9F6;--carbon:#20243A;--sec:#4D4859;width:1440px;height:1280px;box-sizing:border-box;padding:64px;background:#F9F9F6;color:#20243A;font-family:'Archivo',system-ui,sans-serif">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:48px;padding-bottom:26px;border-bottom:1px solid color-mix(in srgb,var(--ink) 38%,transparent)">
+    <h2 style="margin:0;font-weight:900;font-stretch:62%;line-height:.9;color:var(--ink);font-size:64px">Handoff to SwiftUI</h2>
+    <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;color:#4D4859;width:560px;font-size:16px">Tokens and components for the rebuild. Bundle Archivo (variable, width and weight) and Courier Prime, both under the SIL Open Font License. Saved settings keep their raw values.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:40px">
+    <section><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Colour</h3><div style="margin-top:14px"><table class="t"><thead><tr><th scope="col" style="width:18%">Token</th><th scope="col" style="width:22%">Light</th><th scope="col" style="width:22%">Carbon</th><th scope="col" style="width:38%">Used for</th></tr></thead><tbody><tr><th scope="row"><code>Ply.panel</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#F5CBD3;box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span> <code>#F5CBD3</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#1D1E24;"></span> <code>#1D1E24</code></td><td>Panel and Appearance ground</td></tr><tr><th scope="row"><code>Ply.overview</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#F9F9F6;box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span> <code>#F9F9F6</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#1D1E24;"></span> <code>#1D1E24</code></td><td>Overview and first launch ground</td></tr><tr><th scope="row"><code>Ply.schedule</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#F6E9A0;box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span> <code>#F6E9A0</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#1D1E24;"></span> <code>#1D1E24</code></td><td>Schedule ground, the day sky</td></tr><tr><th scope="row"><code>Ink.accent</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#8A1C32;"></span> <code>#8A1C32</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#F2B9C5;"></span> <code>#F2B9C5</code></td><td>Labels, rules, pills, switches, icons</td></tr><tr><th scope="row"><code>Ink.typed</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#20243A;"></span> <code>#20243A</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#ECEAEE;box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span> <code>#ECEAEE</code></td><td>Status, values, what the companion says</td></tr><tr><th scope="row"><code>Ink.secondary</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#4D4859;"></span> <code>#4D4859</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#B7A9B1;"></span> <code>#B7A9B1</code></td><td>Detail lines, hints, shortcuts</td></tr><tr><th scope="row"><code>Ink.rule</code></th><td>accent at 38%</td><td>accent at 38%</td><td>Every divider and field row</td></tr><tr><th scope="row"><code>Ply.bubble</code></th><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#F9F9F6;box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span> <code>#F9F9F6</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;background:#2A2B33;"></span> <code>#2A2B33</code></td><td>Speech bubble fill</td></tr></tbody></table></div></section>
+    <section style="display:flex;flex-direction:column;gap:40px">
+      <div><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Inks</h3><div style="margin-top:14px"><table class="t"><thead><tr><th scope="col" style="width:28%">Ink</th><th scope="col" style="width:18%">Saved as</th><th scope="col" style="width:20%">Hex</th><th scope="col" style="width:17%">On pink</th><th scope="col" style="width:17%">On white</th></tr></thead><tbody><tr><th scope="row">Red, new default</th><td><code>peach</code></td><td><code>#8A1C32</code></td><td>6.3:1</td><td>8.7:1</td></tr><tr><th scope="row">Blue</th><td><code>blue</code></td><td><code>#1F45A8</code></td><td>5.8:1</td><td>8.0:1</td></tr><tr><th scope="row">Violet</th><td><code>lilac</code></td><td><code>#583BA0</code></td><td>5.6:1</td><td>7.8:1</td></tr><tr><th scope="row">Green</th><td><code>sage</code></td><td><code>#14573F</code></td><td>5.8:1</td><td>8.1:1</td></tr><tr><th scope="row">Black</th><td><code>graphite</code></td><td><code>#26262B</code></td><td>10.3:1</td><td>14.3:1</td></tr></tbody></table></div></div>
+      <div><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Type</h3><div style="margin-top:14px"><table class="t"><thead><tr><th scope="col" style="width:20%">Role</th><th scope="col" style="width:18%">Face</th><th scope="col" style="width:30%">Setting</th><th scope="col" style="width:32%">SwiftUI</th></tr></thead><tbody><tr><th scope="row">Wordmark</th><td>Archivo</td><td>width 62, 900, 17 pt, +0.02 em</td><td><code>.custom("Archivo", size: 17)</code> + <code>.width(.compressed)</code></td></tr><tr><th scope="row">Label, pill, tab</th><td>Archivo</td><td>width 75, 700, 11 pt caps, +0.1 em</td><td><code>Font.printedLabel</code></td></tr><tr><th scope="row">Status</th><td>Courier Prime</td><td>Bold 16 pt panel, 30 pt Overview</td><td><code>Font.typedTitle</code></td></tr><tr><th scope="row">Value, companion line</th><td>Courier Prime</td><td>Regular 13 pt</td><td><code>Font.typed</code></td></tr><tr><th scope="row">Menu row, hint</th><td>SF Pro</td><td>13 pt, 12.5 pt</td><td><code>.body</code>, <code>.subheadline</code></td></tr></tbody></table></div></div>
+    </section>
+  </div>
+  <section style="margin-top:44px"><h3 style="margin:0;font-weight:900;font-stretch:62%;font-size:34px;line-height:1;color:var(--ink)">Components</h3><div style="margin-top:14px"><table class="t"><thead><tr><th scope="col" style="width:26%">In the design</th><th scope="col" style="width:30%">Today in code</th><th scope="col" style="width:44%">Change</th></tr></thead><tbody><tr><th scope="row">Status block, last nudge, day rule</th><td><code>MenuPanel.stateRow</code>, <code>WorkdayBar</code></td><td>Typed status over a thin rule; one fact row; the rule with a square for now</td></tr><tr><th scope="row">Companion with a bubble</th><td><code>QuipText</code> in the bar caption</td><td><code>CompanionSays</code>: the 48 pt sprite and a <code>SpeechBubble</code> shape with a tail</td></tr><tr><th scope="row">Pill</th><td><code>Chip</code></td><td>Outline in ink, solid when chosen; same API</td></tr><tr><th scope="row">Printed switch</th><td><code>Toggle(.switch)</code></td><td><code>PrintedSwitchStyle</code>: ink track, ply knob</td></tr><tr><th scope="row">Tabs in the title bar</th><td><code>SettingsSidebar</code></td><td>Pill tabs beside the wordmark; the sidebar goes</td></tr><tr><th scope="row">Thin-rule rows</th><td><code>SettingsGroup</code>, <code>SettingsRow</code>, <code>IconTile</code></td><td>No grey groups or colour tiles: label, hint, control, one rule</td></tr><tr><th scope="row">Print scene</th><td><code>MascotScene</code></td><td>Two colours: canary sky, ink sun; at night ink sky, pink moon and stars</td></tr><tr><th scope="row">Week grid</th><td>none</td><td><code>WeekGrid</code>: seven rows on a 24-hour scale, now as a hairline</td></tr></tbody></table></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

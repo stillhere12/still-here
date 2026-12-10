@@ -1,0 +1,112 @@
+{
+ "cat-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "cat-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "ghost-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "ghost-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "frog-busy": {
+  "frames": 8,
+  "fps": 6.0,
+  "seconds": 1.333
+ },
+ "frog-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "bunny-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "bunny-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "owl-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "owl-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "duck-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "duck-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "hamster-busy": {
+  "frames": 8,
+  "fps": 6.0,
+  "seconds": 1.333
+ },
+ "hamster-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "sprout-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "sprout-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "palm-busy": {
+  "frames": 8,
+  "fps": 5.0,
+  "seconds": 1.6
+ },
+ "palm-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "mug-busy": {
+  "frames": 6,
+  "fps": 5.0,
+  "seconds": 1.2
+ },
+ "mug-rest": {
+  "frames": 4,
+  "fps": 1.25,
+  "seconds": 3.2
+ },
+ "dot-busy": {
+  "frames": 8,
+  "fps": 4.0,
+  "seconds": 2.0
+ },
+ "dot-rest": {
+  "frames": 4,
+  "fps": 1.0,
+  "seconds": 4.0
+ }
+}
